@@ -289,7 +289,8 @@ export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number,
     return {
       ok: true,
       estado: ESTADO.AUTORIZADO,
-      mensaje: `Autorizado por el SRI.${correo ? ` (No se pudo enviar el correo: ${correo})` : ' Se envió el correo al cliente.'}`,
+      // Si el cliente no tiene correo (p. ej. Consumidor final) no es un error: simplemente no se envía.
+      mensaje: `Autorizado por el SRI.${correo === SIN_CORREO ? '' : correo ? ` (No se pudo enviar el correo: ${correo})` : ' Se envió el correo al cliente.'}`,
     };
   }
   if (r.estado === 'NO AUTORIZADO') {
@@ -305,12 +306,14 @@ export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number,
   return { ok: true, estado: ESTADO.RECIBIDO, mensaje: 'La autorización está en proceso en el SRI.' };
 }
 
+const SIN_CORREO = 'El receptor no tiene correo registrado';
+
 /** Envia RIDE y XML autorizado al correo del receptor */
 export async function enviarAlReceptor(tipoDoc: number, id: number, destinoManual?: string): Promise<string | null> {
   const m = manejador(tipoDoc);
   const datos = await m.datosCorreo(id);
   const destino = destinoManual || datos.correo;
-  if (!destino) return 'El receptor no tiene correo registrado';
+  if (!destino) return SIN_CORREO;
   // Comprobantes traídos del sistema anterior no tienen PDF guardado: se regenera desde los datos.
   const [x0] = await sql<{ xml_retornado: string | null; xml_retornado_gz: Uint8Array | null }[]>`
     select xml_retornado::text, xml_retornado_gz from documentos_electronicos
