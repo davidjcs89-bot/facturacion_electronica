@@ -15,7 +15,7 @@ export function FormCabecera({ id, accion, valores, boton }: {
       <div className="form-grid">
         <div className="campo"><label>Fecha *</label><input type="date" name="fecha_emision" defaultValue={valores.fecha} required /></div>
         <div className="campo" style={{ gridColumn: 'span 2' }}><label>Observaciones</label><input name="observaciones" defaultValue={valores.observaciones} maxLength={100} /></div>
-        <SelectorCliente inicial={valores.cliente} tipo={1} permitirConsumidorFinal />
+        <SelectorCliente inicial={valores.cliente} tipo={1} permitirConsumidorFinal recientes />
       </div>
       <div className="acciones" style={{ marginTop: 12 }}><button className="btn primario" disabled={pend}>{pend ? 'Guardando…' : boton}</button></div>
     </form>

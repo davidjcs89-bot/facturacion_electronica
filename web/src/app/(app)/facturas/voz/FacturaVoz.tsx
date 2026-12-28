@@ -1,4 +1,5 @@
 'use client';
+import { leerRecientes, recordarCliente } from '@/lib/clientesRecientes';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { interpretar, recalcular, crearDesdeVoz, type Resumen } from './actions';
@@ -454,12 +455,29 @@ export function FacturaVoz({ puntos, formas }: { puntos: (Op & { pruebas: boolea
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {b.cliente.opciones.map((o) => (
               <button key={o.id} type="button" className="btn" style={{ textAlign: 'left', minHeight: 44 }}
-                onClick={() => elegirGuiado({ ...b, cliente: { ...b.cliente, id: o.id, nuevo: null } }, o.nombre)}>
+                onClick={() => { recordarCliente({ id: o.id, nombre: o.nombre, identificacion: o.identificacion }); elegirGuiado({ ...b, cliente: { ...b.cliente, id: o.id, nuevo: null } }, o.nombre); }}>
                 {o.nombre} <span style={{ color: 'var(--muted)', fontSize: 12 }}>{o.identificacion}</span>
               </button>
             ))}
           </div>
         )}
+        {!pensando && preg?.tipo === 'cliente' && (() => {
+          const ya = new Set((b?.cliente.opciones ?? []).map((o) => o.id));
+          const rec = leerRecientes().filter((c) => c.id !== 1 && !ya.has(c.id));
+          return rec.length > 0 && (
+            <div className="clientes-recientes" style={{ marginTop: 0 }}>
+              <div className="rec-cab"><span>🕘 Recientes · toque para elegir</span></div>
+              <div className="rec-lista">
+                {rec.map((c) => (
+                  <button type="button" key={c.id} className="rec-cliente" title={c.nombre}
+                    onClick={() => { recordarCliente(c); elegirGuiado({ ...(b ?? VACIO), cliente: { dicho: c.nombre, id: c.id, nuevo: null, opciones: [] } }, c.nombre); }}>
+                    <b>{c.nombre}</b><span>{c.identificacion}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
         {!pensando && preg?.tipo === 'cliente' && (
           <button type="button" className="btn" style={{ minHeight: 44 }}
             onClick={() => elegirGuiado({ ...(b ?? VACIO), cliente: { dicho: 'consumidor final', id: 1, nuevo: null, opciones: [] } }, 'Consumidor final')}>Consumidor final (hasta $50)</button>
