@@ -412,3 +412,18 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 @media (max-width: 480px) {
   .filtros:not(.plegable):has(input[type="date"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Botón «+ Nueva factura» con flecha (computadora) */
+.boton-dividido { position: relative; display: inline-flex; }
+.boton-dividido > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.boton-dividido > .btn:nth-child(2) { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,.35); padding-left: 10px; padding-right: 10px; }
+.menu-desplegable { position: absolute; right: 0; top: calc(100% + 6px); z-index: 300; min-width: 260px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 22px rgba(16,24,40,.14); padding: 4px 0; }
+.menu-desplegable form { margin: 0; }
+.opcion-menu { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; background: none; font: inherit; color: var(--text); text-decoration: none; cursor: pointer; }
+.opcion-menu:hover { background: #f3f6fb; }
+.opcion-menu small, .opcion-doble small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.hoja .opcion-lista.opcion-doble { min-height: 60px; }
+@media (max-width: 860px) {
+  .barra-acciones-movil:has(.boton-nueva) { grid-template-columns: 1fr 1fr 1fr auto; }
+  .barra-acciones-movil .boton-nueva { color: var(--primary); font-weight: 700; border-color: var(--primary); }
+}
