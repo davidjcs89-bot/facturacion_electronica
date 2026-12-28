@@ -11,7 +11,7 @@ export function FormNuevaFactura({ puntos, hoy, cliente }: {
     <form action={accion} className="card">
       {e.mensaje && <div className="alerta error">{e.mensaje}</div>}
       <div className="form-grid">
-        <SelectorCliente inicial={cliente ?? null} tipo={1} permitirConsumidorFinal />
+        <SelectorCliente inicial={cliente ?? null} tipo={1} permitirConsumidorFinal recientes />
         <div className="campo"><label>Punto de emisión *</label>
           <select name="id_punto_emision" defaultValue={puntos[0]?.id}>{puntos.map((p) => <option key={p.id} value={p.id}>{p.texto}</option>)}</select>
         </div>
