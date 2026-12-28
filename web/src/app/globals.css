@@ -427,3 +427,26 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
   .barra-acciones-movil:has(.boton-nueva) { grid-template-columns: 1fr 1fr 1fr auto; }
   .barra-acciones-movil .boton-nueva { color: var(--primary); font-weight: 700; border-color: var(--primary); }
 }
+/* Importar artículos desde Excel */
+.boton-excel { border-color: #1e7a45; color: #1e6b3a; font-weight: 600; }
+.excel-fondo { position: fixed; inset: 0; background: rgba(20, 28, 40, .45); z-index: 400; display: flex; align-items: center; justify-content: center; }
+.excel-ventana { background: var(--surface); border-radius: 12px; padding: 18px; width: min(640px, 94vw); max-height: 88vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.excel-cab { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+.excel-drop { border: 2px dashed #b9c6dc; border-radius: 10px; padding: 18px; text-align: center; background: #f8faff; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.excel-archivo { display: flex; align-items: center; gap: 10px; border: 1px solid #bcd3c2; background: #f0f8f2; border-radius: 10px; padding: 10px 12px; }
+.excel-sub { font-size: 13px; font-weight: 700; margin-top: 6px; }
+.excel-filas { max-height: 38vh; overflow: auto; }
+.excel-fila { border-top: 1px solid var(--border); padding: 8px 0; }
+.excel-desc { min-width: 0; overflow-wrap: anywhere; }
+.excel-ventana .chico { font-size: 12px; }
+.chip-x { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.chip-x.ok { background: var(--ok-soft); color: #1e6b3a; } .chip-x.nuevo { background: #e8efff; color: #24479a; }
+.chip-x.gen { background: #f1ecfa; color: #5b3a9a; } .chip-x.rojo { background: var(--danger-soft); color: #a3261b; white-space: normal; }
+.excel-opcion { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.excel-opcion.sel { border-color: var(--primary); background: #f3f7ff; }
+.excel-opcion input { margin-top: 3px; } .excel-opcion small { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 860px) {
+  .excel-fondo { align-items: flex-end; }
+  .excel-ventana { width: 100%; max-height: 90vh; border-radius: 16px 16px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .boton-excel { width: 100%; min-height: 46px; }
+}

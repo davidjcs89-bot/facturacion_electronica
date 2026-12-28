@@ -5,6 +5,7 @@ import {
   agregarAdicional, eliminarAdicional, eliminarBorrador, emitirFactura, type Estado,
 } from '../../actions';
 import { SelectorCliente } from '@/components/comprobante/SelectorCliente';
+import { ImportarExcel } from '../../importar/ImportarExcel';
 import { BuscadorProducto } from '@/components/comprobante/BuscadorProducto';
 import type { ProductoBusqueda } from '@/app/(app)/comprobantes/busquedas';
 import { money } from '@/lib/formato';
@@ -125,7 +126,10 @@ export function LineasFactura({ id, lineas }: { id: number; lineas: Linea[] }) {
   }, [e]);
   return (
     <div className="card">
-      <h2>3. Detalle: productos y servicios</h2>
+      <div className="tab-fila" style={{ alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0 }}>3. Detalle: productos y servicios</h2>
+        <ImportarExcel idFactura={id} />
+      </div>
       <Msg e={e} />
       <form action={accion} className="filtros" key={prod?.id ?? 'nuevo'}>
         <input type="hidden" name="id" value={id} />
