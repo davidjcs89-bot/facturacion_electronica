@@ -6,6 +6,7 @@ import { cargarFactura } from '@/lib/comprobantes/factura';
 import { estadoElectronico } from '@/lib/comprobantes/estadoDoc';
 import { Cabecera, Estado, Alerta } from '@/components/ui';
 import { AccionesSri } from '@/components/comprobante/AccionesSri';
+import { BotonNuevaFactura, BotonNuevaFacturaMovil } from '@/components/comprobante/BotonNuevaFactura';
 import { Totales } from '@/components/comprobante/Totales';
 import { Fragment } from 'react';
 import { money, money3, fecha, fechaHora } from '@/lib/formato';
@@ -31,6 +32,7 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
     <>
       <Cabecera titulo={`Factura ${f.numero || `borrador #${f.id}`}`} sub={<>Emitida el {fecha(f.fecha_emision)} · <Estado id={f.estado} />{ambiente && <> · <span className={`badge ${ambiente === 'Pruebas' ? 'pruebas' : 'produccion'}`}>{ambiente}</span></>}</>}>
         {borrador && <Link className="btn primario" href={`/facturas/${id}/editar`}>Editar</Link>}
+        <BotonNuevaFactura idFactura={id} idCliente={f.id_cliente} cliente={c.nombre_cliente} primario={!borrador} />
         <Link className="btn solo-escritorio" href={`/notas-credito/nueva?factura=${id}`}>Nota de crédito</Link>
         <Link className="btn solo-escritorio" href="/facturas">Volver</Link>
       </Cabecera>
@@ -61,7 +63,8 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
       {!borrador && (
         <AccionesSri tipo={1} id={id} estado={f.estado} tieneClave={f.clave_de_acceso?.length === 49} correo={c.correo}
           emisionPermitida={el.emisionPermitida} motivoBloqueo={el.motivoBloqueo} puedeEmitir tieneXmlAutorizado={el.tieneXmlAutorizado}
-          nombre={`Factura ${f.numero || f.id}`} extras={[{ href: `/notas-credito/nueva?factura=${id}`, texto: 'Nota de crédito' }]} />
+          nombre={`Factura ${f.numero || f.id}`} extras={[{ href: `/notas-credito/nueva?factura=${id}`, texto: 'Nota de crédito' }]}
+          nuevo={<BotonNuevaFacturaMovil idFactura={id} idCliente={f.id_cliente} cliente={c.nombre_cliente} />} />
       )}
       <div className="card sin-padding">
         <div className="tabla-wrap">

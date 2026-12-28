@@ -11,6 +11,8 @@ type Props = {
   nombre?: string;
   /** enlaces extra para el menú «Más» del celular (p. ej. Nota de crédito) */
   extras?: { href: string; texto: string }[];
+  /** Botón extra en la barra de abajo del celular (p. ej. «+ Nueva» en facturas) */
+  nuevo?: React.ReactNode;
 };
 
 const NOMBRE_TIPO: Record<number, string> = { 1: 'Factura', 2: 'Liquidación', 3: 'Nota de crédito', 4: 'Nota de débito', 5: 'Guía de remisión', 6: 'Retención' };
@@ -121,6 +123,7 @@ export function AccionesSri(p: Props) {
             </button>
           </>
         )}
+        {(autorizado || anulado || !p.puedeEmitir) && p.nuevo}
         <button type="button" className="btn" onClick={() => setHoja(true)} aria-haspopup="dialog">Más</button>
       </div>
       {hoja && (

@@ -3,13 +3,15 @@ import { useActionState } from 'react';
 import { crearFactura, type Estado } from '../actions';
 import { SelectorCliente } from '@/components/comprobante/SelectorCliente';
 
-export function FormNuevaFactura({ puntos, hoy }: { puntos: { id: number; texto: string }[]; hoy: string }) {
+export function FormNuevaFactura({ puntos, hoy, cliente }: {
+  puntos: { id: number; texto: string }[]; hoy: string; cliente?: { id: number; nombre: string; identificacion: string } | null;
+}) {
   const [e, accion, pendiente] = useActionState<Estado, FormData>(crearFactura, {});
   return (
     <form action={accion} className="card">
       {e.mensaje && <div className="alerta error">{e.mensaje}</div>}
       <div className="form-grid">
-        <SelectorCliente inicial={null} tipo={1} permitirConsumidorFinal />
+        <SelectorCliente inicial={cliente ?? null} tipo={1} permitirConsumidorFinal />
         <div className="campo"><label>Punto de emisión *</label>
           <select name="id_punto_emision" defaultValue={puntos[0]?.id}>{puntos.map((p) => <option key={p.id} value={p.id}>{p.texto}</option>)}</select>
         </div>
