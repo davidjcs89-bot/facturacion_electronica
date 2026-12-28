@@ -43,8 +43,14 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
   // así que se traen sus datos completos
   useEffect(() => {
     if (!sel || sel.id === ID_CONSUMIDOR_FINAL || ficha) return;
+    let vigente = true;
     setCargando(true);
-    datosCliente(sel.id).then((c) => setFicha(c)).finally(() => setCargando(false));
+    // Si la consulta choca con el guardado de la factura (que se hace al mismo tiempo), se reintenta una vez
+    const traer = () => datosCliente(sel.id).catch(() => null);
+    traer().then((c) => (c ? c : new Promise<ClienteBusqueda | null>((r) => setTimeout(() => traer().then(r), 600))))
+      .then((c) => { if (vigente && c) setFicha(c); })
+      .finally(() => { if (vigente) setCargando(false); });
+    return () => { vigente = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel?.id]);
 
@@ -66,6 +72,14 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
     setQ('');
     setRes([]);
     onCambio?.(nuevo?.id ?? null);
+  }
+
+  // Cliente de recientes: primero se traen sus datos completos y después se elige (así la ficha sale completa)
+  async function elegirReciente(c: ClienteReciente) {
+    setCargando(true);
+    const d = await datosCliente(c.id).catch(() => null);
+    setCargando(false);
+    elegir(d ? { id: d.id, nombre: d.nombre_cliente, identificacion: d.identificacion } : c, d);
   }
 
   const esCF = sel?.id === ID_CONSUMIDOR_FINAL;
@@ -135,7 +149,7 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
               <div className="rec-lista">
                 {recientes.map((c) => (
                   <button type="button" key={c.id} className="rec-cliente" title={c.nombre}
-                    onClick={() => (c.id === ID_CONSUMIDOR_FINAL ? elegir(CONSUMIDOR_FINAL, null) : elegir(c, null))}>
+                    onClick={() => (c.id === ID_CONSUMIDOR_FINAL ? elegir(CONSUMIDOR_FINAL, null) : elegirReciente(c))}>
                     <b>{c.nombre}</b><span>{c.identificacion}</span>
                   </button>
                 ))}
