@@ -1,7 +1,7 @@
 'use client';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import {
-  actualizarDatosFactura, actualizarClienteFactura, agregarLinea, actualizarLinea, eliminarLinea, agregarPago, eliminarPago,
+  actualizarDatosFactura, actualizarClienteFactura, agregarLinea, actualizarLinea, eliminarLinea, eliminarTodasLineas, agregarPago, eliminarPago,
   agregarAdicional, eliminarAdicional, eliminarBorrador, emitirFactura, type Estado,
 } from '../../actions';
 import { SelectorCliente } from '@/components/comprobante/SelectorCliente';
@@ -187,6 +187,36 @@ export function LineasFactura({ id, lineas }: { id: number; lineas: Linea[] }) {
             </tbody>
           </table>
         </div>
+      )}
+      {lineas.length > 1 && <QuitarTodos id={id} lineas={lineas} />}
+    </div>
+  );
+}
+
+/** «Quitar todos»: pide confirmar en la misma pantalla (sin ventanas del navegador) */
+function QuitarTodos({ id, lineas }: { id: number; lineas: Linea[] }) {
+  const [confirmar, setConfirmar] = useState(false);
+  const [pend, empezar] = useTransition();
+  const total = lineas.reduce((a, l) => a + Number(l.total), 0);
+  const unidades = lineas.reduce((a, l) => a + Number(l.cantidad), 0);
+  return (
+    <div className={`quitar-todos${confirmar ? ' confirmando' : ''}`}>
+      {confirmar ? (
+        <>
+          <span><b>¿Quitar los {lineas.length} artículos de la factura?</b> Se devuelven {unidades} unidades al stock.</span>
+          <span className="acciones">
+            <button type="button" className="btn chico" disabled={pend} onClick={() => setConfirmar(false)}>No, dejar</button>
+            <button type="button" className="btn chico peligro-lleno" disabled={pend}
+              onClick={() => empezar(async () => { const fd = new FormData(); fd.set('id', String(id)); await eliminarTodasLineas(fd); setConfirmar(false); })}>
+              {pend ? 'Quitando…' : 'Sí, quitar todos'}
+            </button>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="muted">{lineas.length} artículos · {unidades} unidades · Total ${money(total)}</span>
+          <button type="button" className="btn chico peligro" onClick={() => setConfirmar(true)}>🗑 Quitar todos</button>
+        </>
       )}
     </div>
   );
