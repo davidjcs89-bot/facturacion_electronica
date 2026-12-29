@@ -7,6 +7,8 @@ import { estadoElectronico } from '@/lib/comprobantes/estadoDoc';
 import { Cabecera, Estado, Alerta } from '@/components/ui';
 import { AccionesSri } from '@/components/comprobante/AccionesSri';
 import { BotonNuevaFactura, BotonNuevaFacturaMovil } from '@/components/comprobante/BotonNuevaFactura';
+import { DatosAnular } from '@/components/comprobante/DatosAnular';
+import { correoAutorizado } from '@/lib/comprobantes/comun';
 import { Totales } from '@/components/comprobante/Totales';
 import { Fragment } from 'react';
 import { money, money3, fecha, fechaHora } from '@/lib/formato';
@@ -27,6 +29,8 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
     from emisor em left join tipo_ambientes ta on ta.id = em.tipo_ambiente
     left join punto_emision_app pa on pa.id_punto = ${f.id_punto_emison}::int
     where em.id = ${s.emisorId}`;
+  const autorizada = f.estado === ESTADO.AUTORIZADO && f.clave_de_acceso?.length === 49;
+  const correoXml = autorizada ? await correoAutorizado(1, id) : null;
   const ambiente = amb?.a === '1' ? 'Pruebas' : amb?.a === '2' ? 'Producción' : null;
   return (
     <>
@@ -60,6 +64,10 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
           </dl>
         </div>
       </div>
+      {autorizada && (
+        <DatosAnular clave={f.clave_de_acceso!} identificacion={c.identificacion} consumidorFinal={f.id_cliente === 1}
+          correo={correoXml ?? c.correo?.toLowerCase() ?? null} correoDelContacto={!correoXml} />
+      )}
       {!borrador && (
         <AccionesSri tipo={1} id={id} estado={f.estado} tieneClave={f.clave_de_acceso?.length === 49} correo={c.correo}
           emisionPermitida={el.emisionPermitida} motivoBloqueo={el.motivoBloqueo} puedeEmitir tieneXmlAutorizado={el.tieneXmlAutorizado}

@@ -86,3 +86,41 @@ export async function clienteXml(idCliente: number) {
 export function money2(n: number | null | undefined) {
   return Number(n ?? 0).toFixed(2);
 }
+
+/**
+ * Agrega el correo y el teléfono del cliente a los datos adicionales del XML (si el usuario no los puso ya),
+ * para que queden fijos en el comprobante autorizado: el SRI pide el correo del receptor para anular.
+ * No se agregan a consumidor final ni si ya no hay espacio (máximo 15 campos contando «RUC Proveedor»).
+ */
+export function conContactoCliente(
+  c: { correo: string | null; telefono_movil: string | null; telefono_fijo: string | null; codigo_tipo: string },
+  campos: { nombre: string; descripcion: string }[],
+): { nombre: string; descripcion: string }[] {
+  if (c.codigo_tipo === '07') return campos;
+  const lista = [...campos];
+  const hay = (re: RegExp) => lista.some((a) => re.test(a.nombre ?? ''));
+  const llenos = () => lista.filter((a) => a.nombre && a.descripcion).length;
+  const correo = c.correo?.trim().toLowerCase();
+  if (correo && !hay(/mail|correo/i) && llenos() < 14) lista.push({ nombre: 'Email', descripcion: correo.slice(0, 300) });
+  const tel = (c.telefono_movil || c.telefono_fijo)?.trim();
+  if (tel && !hay(/tel|cel/i) && llenos() < 14) lista.push({ nombre: 'Teléfono', descripcion: tel.slice(0, 300) });
+  return lista;
+}
+
+/** Correo del receptor tal como quedó en el XML autorizado (campo adicional Email/Correo), o null */
+export function correoEnXml(xml: string | null): string | null {
+  if (!xml) return null;
+  const m = xml.match(/<campoAdicional\s+nombre="[^"]*(?:mail|correo)[^"]*"\s*>([^<]*)</i);
+  const v = m?.[1]?.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+  return v ? v.toLowerCase() : null;
+}
+
+/** Lee el XML autorizado guardado del comprobante y devuelve el correo que quedó en él */
+export async function correoAutorizado(tipo: number, id: number): Promise<string | null> {
+  const { xmlAutorizado } = await import('./xmlGuardado');
+  const [d] = await sql<{ xml_retornado: string | null; xml_retornado_gz: Uint8Array | null }[]>`
+    select xml_retornado::text, xml_retornado_gz from documentos_electronicos
+    where id_tipo_comprobante = ${tipo} and id_comprobante = ${id} and (xml_retornado is not null or xml_retornado_gz is not null)
+    order by id desc limit 1`;
+  try { return correoEnXml(xmlAutorizado(d?.xml_retornado, d?.xml_retornado_gz)); } catch { return null; }
+}
