@@ -487,3 +487,13 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 @media (max-width: 860px) {
   .n-fila-movil { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #eef2f8; color: var(--muted); font-size: 11px; font-weight: 700; margin-right: 6px; vertical-align: 1px; }
 }
+/* Redes y página web en el PDF (Configuración › Emisor) */
+.entrada-prefijo { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
+.entrada-prefijo span { background: #f3f5f9; color: var(--muted); padding: 0 8px; display: flex; align-items: center; font-size: 13px; white-space: nowrap; }
+.entrada-prefijo input { border: 0 !important; flex: 1; min-width: 0; border-radius: 0; box-shadow: none; }
+.error-campo { color: var(--danger); font-size: 12px; margin-top: 3px; }
+.pie-enlaces { border: 1px dashed #b9c6dc; border-radius: 8px; padding: 12px; background: #fafbfd; text-align: center; border-top: 2px solid #1c2533; }
+.pie-enlaces .pe-frase { font-weight: 700; margin-bottom: 6px; }
+.pie-enlaces .pe-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 13px; }
+.pie-enlaces a { color: var(--primary); overflow-wrap: anywhere; }
+@media (max-width: 860px) { .boton-guardar-enlaces { width: 100%; min-height: 46px; } }
