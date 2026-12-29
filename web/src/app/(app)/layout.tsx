@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const emisor = await emisorResumen(s.emisorId);
   const esAdmin = s.rol === ROL_ADMIN_SISTEMA;
   return (
-    <div className="shell">
+    <div className="shell" data-emisor={s.emisorId ?? ''}>
       <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} />
       <div className="main">
         <header className="topbar">

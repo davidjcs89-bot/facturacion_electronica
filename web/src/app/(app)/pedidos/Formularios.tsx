@@ -18,7 +18,7 @@ export function FormPedido({ id, accion, puntos, valores, boton }: {
         <div className="campo"><label>Punto de emisión *</label>
           <select name="id_punto_emision" defaultValue={valores.punto ?? puntos[0]?.id}>{puntos.map((p) => <option key={p.id} value={p.id}>{p.texto}</option>)}</select>
         </div>
-        <SelectorCliente inicial={valores.cliente} tipo={1} permitirConsumidorFinal />
+        <SelectorCliente inicial={valores.cliente} tipo={1} permitirConsumidorFinal recientes />
       </div>
       <div className="acciones" style={{ marginTop: 12 }}><button className="btn primario" disabled={pend}>{pend ? 'Guardando…' : boton}</button></div>
     </form>

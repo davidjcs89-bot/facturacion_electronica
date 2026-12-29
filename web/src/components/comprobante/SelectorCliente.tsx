@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { buscarClientes, datosCliente, type ClienteBusqueda } from '@/app/(app)/comprobantes/busquedas';
 import { VentanaCliente } from './VentanaCliente';
+import { leerRecientes, recordarCliente, borrarRecientes, type ClienteReciente } from '@/lib/clientesRecientes';
 
 type Sel = { id: number; nombre: string; identificacion: string } | null;
 
@@ -22,8 +23,10 @@ function Dato({ k, v, aviso }: { k: string; v: string | null | undefined; aviso?
  * Selector de cliente/proveedor: busca, muestra la ficha del elegido (identificación, dirección, correo, teléfono)
  * y guarda el id en un input oculto con el nombre indicado. `onCambio` avisa cuando se elige otro.
  */
-export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitirConsumidorFinal, etiqueta = 'Cliente', onCambio }: {
+export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitirConsumidorFinal, etiqueta = 'Cliente', onCambio, recientes: conRecientes }: {
   nombre?: string; inicial: Sel; tipo?: number; permitirConsumidorFinal?: boolean; etiqueta?: string; onCambio?: (id: number | null) => void;
+  /** Muestra los últimos clientes elegidos en este dispositivo, para tocar y elegir */
+  recientes?: boolean;
 }) {
   const [sel, setSel] = useState<Sel>(inicial);
   const [ficha, setFicha] = useState<ClienteBusqueda | null>(null);
@@ -33,14 +36,24 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
   const [buscando, setBuscando] = useState(false);
   const [ventana, setVentana] = useState<null | 'nuevo' | 'editar'>(null);
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [recientes, setRecientes] = useState<ClienteReciente[]>([]);
+  useEffect(() => { if (conRecientes) setRecientes(leerRecientes()); }, [conRecientes, sel]);
 
-  // Datos completos del cliente que ya venia elegido (al editar un borrador)
+  // Cliente que ya venía elegido (borrador) o elegido de recientes: solo se conoce nombre e identificación,
+  // así que se traen sus datos completos
   useEffect(() => {
-    if (!inicial || inicial.id === ID_CONSUMIDOR_FINAL) return;
+    if (!sel || sel.id === ID_CONSUMIDOR_FINAL || ficha) return;
+    let vigente = true;
     setCargando(true);
-    datosCliente(inicial.id).then((c) => setFicha(c)).finally(() => setCargando(false));
+    // Si la consulta choca con el guardado de la factura (que se hace al mismo tiempo), se reintenta una vez
+    const traer = () => datosCliente(sel.id).catch(() => null);
+    traer().then((c) => (c ? c : new Promise<ClienteBusqueda | null>((r) => setTimeout(() => traer().then(r), 600))))
+      .then((c) => { if (vigente && c) setFicha(c); })
+      .finally(() => { if (vigente) setCargando(false); });
+    return () => { vigente = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inicial?.id]);
+  }, [sel?.id]);
+
 
   useEffect(() => {
     if (t.current) clearTimeout(t.current);
@@ -53,11 +66,20 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
   }, [q, tipo]);
 
   function elegir(nuevo: Sel, datos: ClienteBusqueda | null) {
+    if (nuevo && conRecientes) recordarCliente(nuevo);
     setSel(nuevo);
     setFicha(datos);
     setQ('');
     setRes([]);
     onCambio?.(nuevo?.id ?? null);
+  }
+
+  // Cliente de recientes: primero se traen sus datos completos y después se elige (así la ficha sale completa)
+  async function elegirReciente(c: ClienteReciente) {
+    setCargando(true);
+    const d = await datosCliente(c.id).catch(() => null);
+    setCargando(false);
+    elegir(d ? { id: d.id, nombre: d.nombre_cliente, identificacion: d.identificacion } : c, d);
   }
 
   const esCF = sel?.id === ID_CONSUMIDOR_FINAL;
@@ -116,6 +138,24 @@ export function SelectorCliente({ nombre = 'id_cliente', inicial, tipo, permitir
             )}
             <button type="button" className="btn" onClick={() => setVentana('nuevo')}>+ Nuevo {etiqueta.toLowerCase()}</button>
           </div>
+          {conRecientes && q.trim().length < 2 && recientes.length > 0 && (
+            <div className="clientes-recientes">
+              <div className="rec-cab">
+                <span>🕘 Recientes en este dispositivo · toque para elegir</span>
+                <button type="button" className="enlace" onClick={() => {
+                  if (confirm('¿Borrar los clientes recientes de este dispositivo?')) { borrarRecientes(); setRecientes([]); }
+                }}>Borrar</button>
+              </div>
+              <div className="rec-lista">
+                {recientes.map((c) => (
+                  <button type="button" key={c.id} className="rec-cliente" title={c.nombre}
+                    onClick={() => (c.id === ID_CONSUMIDOR_FINAL ? elegir(CONSUMIDOR_FINAL, null) : elegirReciente(c))}>
+                    <b>{c.nombre}</b><span>{c.identificacion}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {q.trim().length >= 2 && (
             <div className="card" style={{ position: 'absolute', zIndex: 30, left: 0, right: 0, top: '100%', marginTop: 4, padding: 0, maxHeight: 340, overflowY: 'auto' }}>
               {buscando && res.length === 0 ? (

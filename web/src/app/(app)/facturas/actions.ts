@@ -205,6 +205,19 @@ export async function eliminarLinea(form: FormData) {
   refrescar(id);
 }
 
+/** Quita todos los artículos del borrador y devuelve su stock */
+export async function eliminarTodasLineas(form: FormData) {
+  const id = Number(form.get('id'));
+  const { f } = await borrador(id);
+  const quitadas = await sql<{ id_producto: number; cantidad: number }[]>`
+    delete from detalle_factura where id_factura = ${id} returning id_producto, cantidad`;
+  const porProducto = new Map<number, number>();
+  for (const d of quitadas) porProducto.set(d.id_producto, (porProducto.get(d.id_producto) ?? 0) + Number(d.cantidad));
+  for (const [p, c] of porProducto) await ajustarStock(p, f.id_punto_emison, -c);
+  await recalcularFactura(id);
+  refrescar(id);
+}
+
 export async function agregarPago(_p: Estado, form: FormData): Promise<Estado> {
   try {
     const id = Number(form.get('id'));

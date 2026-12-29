@@ -28,7 +28,7 @@ export async function cargarFactura(id: number) {
     where f.id = ${id}`;
   if (!f) throw new Error('Factura no encontrada');
   const detalles = await sql<DetalleBD[]>`
-    select d.id, p.codigo, p.codigo_auxiliar, p.nombre, d.adicional, d.cantidad, d.precio_unitario, d.descuento, d.sub_total, d.decuento_porcentaje,
+    select d.id, coalesce(nullif(d.codigo_linea, ''), p.codigo) codigo, p.codigo_auxiliar, p.nombre, d.adicional, d.cantidad, d.precio_unitario, d.descuento, d.sub_total, d.decuento_porcentaje,
            d.valor_iva, d.valor_ice, d.valor_irbpnr, d.total,
            iva.id iva_id, iva.codigo iva_codigo, iva.porcentaje iva_pct,
            ice.codigo ice_codigo, ice.porcentaje ice_pct, irb.codigo irbpnr_codigo, irb.porcentaje irbpnr_pct
