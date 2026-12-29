@@ -470,3 +470,14 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
   .quitar-todos > .btn, .quitar-todos .acciones { width: 100%; }
   .quitar-todos .acciones .btn { flex: 1; }
 }
+/* Datos para anular en el SRI (detalle de la factura) */
+.datos-anular { border-color: #c9d8f2; background: #f4f8ff; }
+.datos-anular .da-fila { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #dbe5f5; }
+.datos-anular h2 + .da-fila { border-top: 0; }
+.datos-anular .da-fila > div { flex: 1; min-width: 0; }
+.datos-anular .da-et { color: var(--muted); font-size: 12px; }
+.datos-anular .da-v { font-weight: 600; overflow-wrap: anywhere; }
+.datos-anular .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.datos-anular .chico { font-size: 12px; }
+.btn.copiado { background: var(--ok-soft); border-color: #b9e2c7; color: #1e6b3a; }
+@media (max-width: 860px) { .datos-anular .btn { min-height: 40px; } .datos-anular .btn.primario { width: 100%; } }

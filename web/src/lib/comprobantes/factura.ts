@@ -2,7 +2,7 @@ import 'server-only';
 import { sql } from '../db';
 import { el, t, limpiar, dec, fechaSRI } from '../sri/xml';
 import type { ManejadorComprobante } from './tipos';
-import { datosEmisor, infoTributaria, infoAdicional, nombreAmbiente, emisorRide, clienteXml } from './comun';
+import { datosEmisor, infoTributaria, infoAdicional, nombreAmbiente, emisorRide, clienteXml, conContactoCliente, correoAutorizado } from './comun';
 import { IVA_CERO, NO_OBJETO_IVA, EXENTO_IVA } from './calculos';
 import { money } from '../formato';
 
@@ -168,7 +168,7 @@ async function construirXml(id: number): Promise<string> {
         ),
       ),
     ),
-    infoAdicional(adicionales),
+    infoAdicional(conContactoCliente(c, adicionales)),
   );
   return xml;
 }
@@ -179,7 +179,10 @@ async function modeloRide(id: number, aut: { numeroAutorizacion?: string | null;
   const c = await clienteXml(f.id_cliente);
   const pctIva = detalles.find((d) => Number(d.valor_iva) > 0)?.iva_pct ?? 15;
   const ad: [string, string][] = adicionales.map((a) => [a.nombre, a.descripcion]);
-  if (c.correo && !ad.some(([n]) => /mail|correo/i.test(n))) ad.push(['Email', c.correo.toLowerCase()]);
+  // Correo: el que quedó en el XML autorizado; si no hay (facturas antiguas), el del contacto
+  const esCF = c.codigo_tipo === '07';
+  const correo = esCF ? null : (await correoAutorizado(1, id)) ?? c.correo?.toLowerCase() ?? null;
+  if (correo && !ad.some(([n]) => /mail|correo/i.test(n))) ad.push(['Email', correo]);
   const tel = c.telefono_movil || c.telefono_fijo;
   if (tel && !ad.some(([n]) => /tel|cel/i.test(n))) ad.push(['Teléfono', tel]);
   return {
@@ -195,6 +198,7 @@ async function modeloRide(id: number, aut: { numeroAutorizacion?: string | null;
       ['Identificación', c.identificacion],
       ['Fecha Emisión', fechaSRI(f.fecha_emision)],
       ['Dirección', c.direccion || ''],
+      ...(esCF ? [] : ([['Correo', correo || 'Sin correo']] as [string, string][])),
       ...(f.guia_de_remision ? ([['Guía de Remisión', f.guia_de_remision]] as [string, string][]) : []),
     ] as [string, string][],
     tablas: [
