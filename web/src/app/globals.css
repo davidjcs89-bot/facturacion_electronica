@@ -481,3 +481,9 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .datos-anular .chico { font-size: 12px; }
 .btn.copiado { background: var(--ok-soft); border-color: #b9e2c7; color: #1e6b3a; }
 @media (max-width: 860px) { .datos-anular .btn { min-height: 40px; } .datos-anular .btn.primario { width: 100%; } }
+/* Número de fila en los artículos de la factura */
+.tabla .n-fila { width: 36px; text-align: right; color: var(--muted); font-weight: 700; }
+.n-fila-movil { display: none; }
+@media (max-width: 860px) {
+  .n-fila-movil { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #eef2f8; color: var(--muted); font-size: 11px; font-weight: 700; margin-right: 6px; vertical-align: 1px; }
+}

@@ -77,12 +77,13 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
       <div className="card sin-padding">
         <div className="tabla-wrap">
           <table className="tabla tarjetas">
-            <thead><tr><th>Código</th><th>Descripción</th><th className="num">Cant.</th><th className="num">P. unitario</th><th className="num">Desc.</th><th className="num">Subtotal</th><th className="num">IVA</th><th className="num">Total</th></tr></thead>
+            <thead><tr><th className="n-fila">#</th><th>Código</th><th>Descripción</th><th className="num">Cant.</th><th className="num">P. unitario</th><th className="num">Desc.</th><th className="num">Subtotal</th><th className="num">IVA</th><th className="num">Total</th></tr></thead>
             <tbody>
-              {detalles.map((d) => (
+              {detalles.map((d, i) => (
                 <tr key={d.id}>
+                  <td className="n-fila" data-r="ocultar">{i + 1}</td>
                   <td className="nowrap" data-r="ocultar">{d.codigo}</td>
-                  <td data-r="titulo">{d.nombre}{d.adicional && d.adicional !== d.nombre ? <div className="muted">{d.adicional}</div> : null}</td>
+                  <td data-r="titulo"><span className="n-fila-movil">{i + 1}</span>{d.nombre}{d.adicional && d.adicional !== d.nombre ? <div className="muted">{d.adicional}</div> : null}</td>
                   <td className="num" data-r="sub">{Number(d.cantidad)}</td>
                   <td className="num" data-r="sub2" data-x=" × $">{money3(d.precio_unitario)}</td>
                   <td className="num" data-r={Number(d.descuento) ? 'sub2' : 'ocultar'} data-x=" · desc. $">{money(d.descuento)}</td>

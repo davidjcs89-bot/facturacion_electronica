@@ -156,16 +156,17 @@ export function LineasFactura({ id, lineas }: { id: number; lineas: Linea[] }) {
         <div className="tabla-wrap">
           <table className="tabla tarjetas">
             <thead><tr>
-              <th>Descripción</th><th>Código</th><th className="num">Cant.</th><th className="num">P.V.P. con IVA</th><th className="num">Desc.</th>
+              <th className="n-fila">#</th><th>Descripción</th><th>Código</th><th className="num">Cant.</th><th className="num">P.V.P. con IVA</th><th className="num">Desc.</th>
               <th className="num">P.V.P. con desc.</th><th className="num">Subtotal sin imp.</th><th className="num">IVA</th><th className="num">Total</th><th></th>
             </tr></thead>
             <tbody>
-              {lineas.map((l) =>
+              {lineas.map((l, i) =>
                 editando === l.id ? (
-                  <FilaEdicion key={l.id} id={id} l={l} onFin={() => setEditando(null)} />
+                  <FilaEdicion key={l.id} n={i + 1} id={id} l={l} onFin={() => setEditando(null)} />
                 ) : (
                   <tr key={l.id}>
-                    <td data-r="titulo">{l.nombre}{l.adicional ? <div className="muted">{l.adicional}</div> : null}</td>
+                    <td className="n-fila" data-r="ocultar">{i + 1}</td>
+                    <td data-r="titulo"><span className="n-fila-movil">{i + 1}</span>{l.nombre}{l.adicional ? <div className="muted">{l.adicional}</div> : null}</td>
                     <td className="nowrap" data-r="ocultar">{l.codigo}</td>
                     <td className="num" data-r="sub">{l.cantidad}</td>
                     <td className="num" data-r="sub2" data-x=" × $">{money(l.pvp)}</td>
@@ -222,7 +223,7 @@ function QuitarTodos({ id, lineas }: { id: number; lineas: Linea[] }) {
   );
 }
 
-function FilaEdicion({ id, l, onFin }: { id: number; l: Linea; onFin: () => void }) {
+function FilaEdicion({ id, n, l, onFin }: { id: number; n: number; l: Linea; onFin: () => void }) {
   const [e, accion, pend] = useActionState<Estado, FormData>(async (p: Estado, fd: FormData) => {
     const r = await actualizarLinea(p, fd);
     if (r.ok) onFin();
@@ -231,6 +232,7 @@ function FilaEdicion({ id, l, onFin }: { id: number; l: Linea; onFin: () => void
   const f = `edit-${l.id}`;
   return (
     <tr className="editando">
+      <td className="n-fila" data-r="ocultar">{n}</td>
       <td>
         {l.nombre}
         <form id={f} action={accion}><input type="hidden" name="id" value={id} /><input type="hidden" name="id_linea" value={l.id} /></form>
