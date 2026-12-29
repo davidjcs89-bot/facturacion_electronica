@@ -1,6 +1,7 @@
 'use client';
-import { useActionState } from 'react';
-import { guardarEmisor, crearEmisor, subirFirma, subirLogo, quitarLogo, type Estado } from './actions';
+import { useActionState, useState } from 'react';
+import { enlacesPdf, celular, web, MAX_ENLACES, type EnlacesRide } from '@/lib/enlacesRide';
+import { guardarEmisor, crearEmisor, subirFirma, subirLogo, quitarLogo, guardarEnlaces, type Estado } from './actions';
 import { CampoClave } from '@/components/CampoClave';
 
 function Msg({ e }: { e: Estado }) {
@@ -64,5 +65,59 @@ export function FormLogo({ tieneLogo }: { tieneLogo: boolean }) {
       </form>
       {tieneLogo && <form action={quitarLogo} style={{ marginTop: 8 }}><button className="btn peligro chico">Quitar logo</button></form>}
     </>
+  );
+}
+
+/** Redes y página web al pie del PDF de las facturas, con vista previa mientras se escribe */
+export function FormEnlaces({ inicial }: { inicial: EnlacesRide | null }) {
+  const [e, accion, pend] = useActionState<Estado, FormData>(guardarEnlaces, {});
+  const [d, setD] = useState<EnlacesRide>(inicial ?? {});
+  const cambiar = (k: keyof EnlacesRide) => (ev: React.ChangeEvent<HTMLInputElement>) => setD({ ...d, [k]: ev.target.value });
+  const links = enlacesPdf(d);
+  const cuantos = [d.instagram, d.tiktok, d.facebook, d.whatsapp, d.web].filter((x) => x?.trim()).length;
+  const errWa = d.whatsapp?.trim() && !/^9\d{8}$/.test(celular(d.whatsapp)) ? 'Escriba el celular de 9 dígitos, ej. 998495777' : '';
+  const w = web(d.web);
+  const errWeb = w && !/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(w) ? 'Escriba una dirección válida, ej. divadcloset.com' : '';
+  const campo = (k: keyof EnlacesRide, etq: string, pre: string, ph: string, extra?: React.InputHTMLAttributes<HTMLInputElement>, err?: string) => (
+    <div className="campo">
+      <label>{etq}</label>
+      <div className="entrada-prefijo"><span>{pre}</span><input name={k} value={d[k] ?? ''} onChange={cambiar(k)} placeholder={ph} autoComplete="off" {...extra} /></div>
+      {err && <div className="error-campo">{err}</div>}
+    </div>
+  );
+  return (
+    <form action={accion} className="card">
+      <h2>🔗 Redes y página web en el PDF</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Aparecen al pie del PDF de las facturas y se abren al tocarlos. Máximo {MAX_ENLACES}. Deje vacío lo que no use.</p>
+      <Msg e={e} />
+      <div className="grid c2" style={{ gap: 16 }}>
+        <div>
+          {campo('instagram', 'Instagram', 'instagram.com/', 'usuario')}
+          {campo('tiktok', 'TikTok', 'tiktok.com/@', 'usuario')}
+          {campo('facebook', 'Facebook', 'facebook.com/', 'página')}
+          {campo('whatsapp', 'WhatsApp', '+593', '998495777', { inputMode: 'numeric' }, errWa)}
+          {campo('web', 'Página web', 'https://', 'suempresa.com', { inputMode: 'url' }, errWeb)}
+          <div className="campo">
+            <label style={{ display: 'flex', justifyContent: 'space-between' }}>Frase (opcional) <span className="muted">{(d.frase ?? '').length}/60</span></label>
+            <input name="frase" value={d.frase ?? ''} onChange={cambiar('frase')} maxLength={60} placeholder="¡Gracias por su compra!" />
+          </div>
+          {cuantos > MAX_ENLACES && <div className="error-campo">Máximo {MAX_ENLACES} enlaces: en el PDF salen solo los {MAX_ENLACES} primeros.</div>}
+        </div>
+        <div>
+          <div className="campo"><label>Vista previa del pie del PDF</label></div>
+          <div className="pie-enlaces">
+            {d.frase?.trim() && <div className="pe-frase">{d.frase.trim()}</div>}
+            <div className="pe-lista">
+              {links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer"><span className="muted">{l.etiqueta}:</span> {l.texto}</a>)}
+              {!links.length && !d.frase?.trim() && <span className="muted">Sin enlaces: el PDF no muestra esta franja.</span>}
+            </div>
+          </div>
+          <p className="muted" style={{ fontSize: 12 }}>Cada enlace muestra su destino real (la cuenta o la página), para que el cliente confíe y los filtros de correo no lo marquen como sospechoso. Solo va en el PDF: el XML que va al SRI no cambia.</p>
+        </div>
+      </div>
+      <div className="acciones" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
+        <button className="btn primario boton-guardar-enlaces" disabled={pend || !!errWa || !!errWeb}>{pend ? 'Guardando…' : 'Guardar'}</button>
+      </div>
+    </form>
   );
 }

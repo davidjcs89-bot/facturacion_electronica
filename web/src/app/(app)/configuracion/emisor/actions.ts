@@ -114,3 +114,20 @@ export async function quitarLogo() {
   await sql`delete from logo_emisor where id_emisor = ${s.emisorId}`;
   revalidatePath('/configuracion/emisor');
 }
+
+/** Guarda las redes y la página web que salen al pie del PDF de las facturas */
+export async function guardarEnlaces(_p: Estado, form: FormData): Promise<Estado> {
+  const s = await requerirEmisor();
+  const { validarEnlaces, enlacesPdf, MAX_ENLACES } = await import('@/lib/enlacesRide');
+  const r = validarEnlaces({
+    instagram: texto(form.get('instagram')), tiktok: texto(form.get('tiktok')), facebook: texto(form.get('facebook')),
+    whatsapp: texto(form.get('whatsapp')), web: texto(form.get('web')), frase: texto(form.get('frase')),
+  });
+  if (r.error || !r.datos) return { mensaje: r.error };
+  const vacio = !Object.values(r.datos).some(Boolean);
+  await sql`update emisor set enlaces_ride = ${vacio ? null : sql.json(r.datos)} where id = ${s.emisorId}`;
+  revalidatePath('/configuracion/emisor');
+  const n = Object.entries(r.datos).filter(([k, v]) => k !== 'frase' && v).length;
+  const extra = n > MAX_ENLACES ? ` En el PDF salen solo los ${MAX_ENLACES} primeros (${enlacesPdf(r.datos).map((l) => l.etiqueta).join(', ')}).` : '';
+  return { ok: true, mensaje: `Guardado. Las facturas mostrarán estos enlaces al pie del PDF.${extra}` };
+}

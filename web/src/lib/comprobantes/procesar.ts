@@ -18,7 +18,17 @@ export async function conImpresion(tipoDoc: number, id: number, modelo: import('
     select i.firma, i.mensajes from impresion_comprobantes i
     join ${sql(m.tabla)} x on x.${sql(m.colEmisor)} = i.id_emisor
     where x.id = ${id} and i.id_comprobante = ${tipoDoc}`;
-  if (!cfg) return modelo;
+  // Redes y página web de la empresa al pie (solo facturas)
+  let enlaces: import('../sri/ride').ModeloRide['enlaces'] = null;
+  if (tipoDoc === 1) {
+    const { enlacesPdf } = await import('../enlacesRide');
+    const [e] = await sql<{ enlaces_ride: import('../enlacesRide').EnlacesRide | null }[]>`
+      select em.enlaces_ride from emisor em join factura x on x.id_emisor = em.id where x.id = ${id}`;
+    const links = enlacesPdf(e?.enlaces_ride);
+    const frase = e?.enlaces_ride?.frase?.trim() || null;
+    if (links.length || frase) enlaces = { frase, links };
+  }
+  if (!cfg) return { ...modelo, enlaces };
   const pie = (cfg.mensajes ?? '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>/gi, '\n')
@@ -27,7 +37,7 @@ export async function conImpresion(tipoDoc: number, id: number, modelo: import('
     .replace(/\r/g, '')
     .replace(/\n{2,}/g, '\n')
     .trim();
-  return { ...modelo, lineaFirma: cfg.firma, pie: pie && pie !== '.' ? pie : null };
+  return { ...modelo, enlaces, lineaFirma: cfg.firma, pie: pie && pie !== '.' ? pie : null };
 }
 
 export type ResultadoEmision = {

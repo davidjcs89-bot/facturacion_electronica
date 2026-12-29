@@ -204,15 +204,17 @@ async function modeloRide(id: number, aut: { numeroAutorizacion?: string | null;
     tablas: [
       {
         columnas: [
+          { titulo: '#', ancho: 4, alin: 'der' as const },
           { titulo: 'Cod. Principal', ancho: 11 },
           { titulo: 'Cant.', ancho: 6, alin: 'der' as const },
-          { titulo: 'Descripción', ancho: 33 },
+          { titulo: 'Descripción', ancho: 29 },
           { titulo: 'Detalle Adicional', ancho: 18 },
           { titulo: 'Precio Unitario', ancho: 10, alin: 'der' as const },
           { titulo: 'Descuento', ancho: 9, alin: 'der' as const },
           { titulo: 'Precio Total', ancho: 10, alin: 'der' as const },
         ],
-        filas: detalles.map((d) => [
+        filas: detalles.map((d, i) => [
+          String(i + 1),
           d.codigo,
           String(Number(d.cantidad)),
           descripcionLinea(d),

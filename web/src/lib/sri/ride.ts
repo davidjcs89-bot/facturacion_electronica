@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFImage } from 'pdf-lib';
+import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFImage } from 'pdf-lib';
 import { code128 } from './code128';
 import { conRucProveedor } from '../constantes';
 
@@ -24,6 +24,8 @@ export type ModeloRide = {
   /** Opciones de impresion del emisor (Configuracion -> Impresion) */
   pie?: string | null;
   lineaFirma?: boolean;
+  /** Redes y página web de la empresa al pie, como enlaces que se abren (Configuración › Emisor) */
+  enlaces?: { frase?: string | null; links: { etiqueta: string; texto: string; url: string }[] } | null;
 };
 
 const NEGRO = rgb(0, 0, 0);
@@ -316,6 +318,53 @@ export async function generarRide(modelo: ModeloRide): Promise<Uint8Array> {
     const lineasPie = partir(m.pie, f, 8, util);
     if (yPie - lineasPie.length * 10 < MARGEN) { nuevaPagina(); yPie = y; }
     lineasPie.forEach((l, i) => texto(l, MARGEN + (util - f.widthOfTextAtSize(l, 8)) / 2, yPie - i * 10, 8, false, GRIS));
+    yPie -= lineasPie.length * 10 + 6;
+  }
+
+  // Redes y página web: franja al pie, debajo de todo lo que pide el SRI; cada enlace se abre al tocarlo
+  const enl = m.enlaces;
+  if (enl && (enl.links.length || (enl.frase && enl.frase.trim()))) {
+    const AZUL = rgb(0.12, 0.37, 0.75);
+    const piezas = enl.links.map((l) => ({ ...l, etq: seguro(`${l.etiqueta}: `), val: seguro(l.texto) }));
+    const anchoPieza = (p: (typeof piezas)[number]) => f.widthOfTextAtSize(p.etq, 8) + f.widthOfTextAtSize(p.val, 8);
+    // Filas que caben en el ancho (separadas por 18 pt)
+    const filas: (typeof piezas)[] = [];
+    for (const p of piezas) {
+      const fila = filas[filas.length - 1];
+      const usado = fila ? fila.reduce((a, x) => a + anchoPieza(x) + 18, 0) : 0;
+      if (fila && usado + anchoPieza(p) <= util) fila.push(p); else filas.push([p]);
+    }
+    const alto = 10 + (enl.frase?.trim() ? 12 : 0) + filas.length * 12;
+    if (yPie - alto < MARGEN + 14) { nuevaPagina(); yPie = y; }
+    yPie -= 4;
+    pagina.drawLine({ start: { x: MARGEN, y: yPie }, end: { x: MARGEN + util, y: yPie }, thickness: 1, color: NEGRO });
+    yPie -= 12;
+    if (enl.frase?.trim()) {
+      const fr = seguro(enl.frase.trim());
+      texto(fr, MARGEN + (util - fb.widthOfTextAtSize(fr, 8.5)) / 2, yPie, 8.5, true);
+      yPie -= 12;
+    }
+    for (const fila of filas) {
+      const total = fila.reduce((a, p) => a + anchoPieza(p), 0) + (fila.length - 1) * 18;
+      let x = MARGEN + (util - total) / 2;
+      for (const p of fila) {
+        texto(p.etq, x, yPie, 8, false, GRIS);
+        const xv = x + f.widthOfTextAtSize(p.etq, 8);
+        const wv = f.widthOfTextAtSize(p.val, 8);
+        pagina.drawText(p.val, { x: xv, y: yPie, size: 8, font: f, color: AZUL });
+        pagina.drawLine({ start: { x: xv, y: yPie - 1.2 }, end: { x: xv + wv, y: yPie - 1.2 }, thickness: 0.5, color: AZUL });
+        // Enlace que se abre al tocar (solo https)
+        if (/^https:\/\//.test(p.url)) {
+          const annot = pdf.context.register(pdf.context.obj({
+            Type: 'Annot', Subtype: 'Link', Rect: [x, yPie - 3, xv + wv, yPie + 9], Border: [0, 0, 0],
+            A: { Type: 'Action', S: 'URI', URI: PDFString.of(p.url) },
+          }));
+          pagina.node.addAnnot(annot);
+        }
+        x += anchoPieza(p) + 18;
+      }
+      yPie -= 12;
+    }
   }
 
   // numeracion de paginas
