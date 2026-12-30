@@ -1,7 +1,10 @@
 import { XMLParser } from 'fast-xml-parser';
 import { r2 } from '../comprobantes/calculos';
 
-const parser = new XMLParser({ ignoreAttributes: true, removeNSPrefix: true, parseTagValue: false, trimValues: true });
+const parser = new XMLParser({ ignoreAttributes: true, removeNSPrefix: true, parseTagValue: false, trimValues: true,
+  // El SRI devuelve el comprobante autorizado dentro de la respuesta como texto escapado (&lt; &gt; …):
+  // una factura con muchos artículos pasa de las 1000 entidades que permite por defecto la librería
+  processEntities: { maxTotalExpansions: 5_000_000, maxExpandedLength: 50_000_000 } });
 const lista = <T,>(x: T | T[] | undefined | null): T[] => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
 export type DatosFactura = {
