@@ -15,7 +15,10 @@ const URLS = {
 
 export type Ambiente = '1' | '2';
 
-const parser = new XMLParser({ ignoreAttributes: true, removeNSPrefix: true, parseTagValue: false, trimValues: true });
+const parser = new XMLParser({ ignoreAttributes: true, removeNSPrefix: true, parseTagValue: false, trimValues: true,
+  // El SRI devuelve el comprobante autorizado dentro de la respuesta como texto escapado (&lt; &gt; …):
+  // una factura con muchos artículos pasa de las 1000 entidades que permite por defecto la librería
+  processEntities: { maxTotalExpansions: 5_000_000, maxExpandedLength: 50_000_000 } });
 
 type Mensaje = { identificador?: string; mensaje?: string; informacionAdicional?: string; tipo?: string };
 

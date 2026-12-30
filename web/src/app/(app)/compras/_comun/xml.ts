@@ -27,7 +27,10 @@ export function leerFacturaProveedor(contenido: string): FacturaProveedor {
   const f = s.indexOf('</factura>');
   if (i < 0 || f < 0) throw new Error('El archivo no contiene una factura electrónica (solo se pueden importar facturas)');
   const xml = s.slice(i, f + '</factura>'.length);
-  const p = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', removeNSPrefix: true, parseTagValue: false, trimValues: true });
+  const p = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', removeNSPrefix: true, parseTagValue: false, trimValues: true,
+  // El SRI devuelve el comprobante autorizado dentro de la respuesta como texto escapado (&lt; &gt; …):
+  // una factura con muchos artículos pasa de las 1000 entidades que permite por defecto la librería
+  processEntities: { maxTotalExpansions: 5_000_000, maxExpandedLength: 50_000_000 } });
   const doc = p.parse(xml)?.factura;
   if (!doc?.infoTributaria || !doc?.infoFactura) throw new Error('Estructura de factura no reconocida');
   const it = doc.infoTributaria;
