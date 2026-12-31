@@ -497,3 +497,7 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .pie-enlaces .pe-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 13px; }
 .pie-enlaces a { color: var(--primary); overflow-wrap: anywhere; }
 @media (max-width: 860px) { .boton-guardar-enlaces { width: 100%; min-height: 46px; } }
+/* Cerrar todas las sesiones (Administración › Usuarios) */
+.cerrar-sesiones { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cerrar-sesiones-acc { justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 860px) { .cerrar-sesiones > .btn, .cerrar-sesiones-acc .btn { width: 100%; min-height: 46px; } .cerrar-sesiones-acc { flex-direction: column-reverse; } }

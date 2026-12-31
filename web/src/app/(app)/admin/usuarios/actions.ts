@@ -60,3 +60,21 @@ export async function eliminarUsuario(form: FormData) {
   revalidatePath('/admin/usuarios');
   redirect('/admin/usuarios');
 }
+
+/** Cierra las sesiones de todos los usuarios del sistema (útil antes de una actualización) */
+export async function cerrarTodasSesiones(_p: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await requerirAdminSistema();
+  if (texto(form.get('confirmar')).toUpperCase() !== 'CERRAR') return { mensaje: 'Para confirmar escriba CERRAR' };
+  const mensaje = texto(form.get('mensaje')).replace(/\s+/g, ' ').slice(0, 160) || null;
+  const { cerrarTodas } = await import('@/lib/cierreSesiones');
+  const { guardarSesion, borrarSesion } = await import('@/lib/session');
+  await cerrarTodas(mensaje, s.nombre);
+  if (form.get('incluirme') === 'on') {
+    await borrarSesion();
+    redirect('/login?cerrada=1');
+  }
+  // Se renueva la sesión del administrador para que siga dentro
+  await guardarSesion(s);
+  revalidatePath('/admin/usuarios');
+  return { ok: true, mensaje: 'Se cerraron todas las sesiones. Cada usuario sale en su próximo clic (como máximo en 1 minuto).' };
+}

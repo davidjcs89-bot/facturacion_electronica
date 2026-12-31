@@ -4,6 +4,7 @@ import { sql } from '@/lib/db';
 import { leerParams, paginaDe, type SP } from '@/lib/params';
 import { Cabecera, Paginacion, Vacio } from '@/components/ui';
 import { fecha } from '@/lib/formato';
+import { CerrarSesiones } from './CerrarSesiones';
 import { ESTADOS_CUENTA, CLASE_ESTADO } from '../_comun/estados';
 
 const POR_PAGINA = 50;
@@ -22,9 +23,13 @@ export default async function Usuarios({ searchParams }: { searchParams: SP }) {
     select u.id, u.nombre_usuario, u.nombre, u.apellido, u.correo, u.estado, u.id_rol, e.razon_social emisor, u.fecha_creacion
     from usuario u left join emisor e on e.id = u.id_emisor
     ${filtro} order by u.id desc limit ${POR_PAGINA} offset ${(pagina - 1) * POR_PAGINA}`;
+  const [cierre] = await sql<{ por: string; fecha: Date }[]>`
+    select valor->>'por' por, fecha from config_sistema where clave = 'sesiones_cerradas'`;
+  const ultima = cierre ? `${cierre.fecha.toLocaleString('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'short', timeStyle: 'short' })} · por ${cierre.por}` : null;
   return (
     <>
       <Cabecera titulo="Usuarios"><Link href="/admin/usuarios/nuevo" className="btn primario">+ Nuevo usuario</Link></Cabecera>
+      <CerrarSesiones ultima={ultima} />
       <form className="filtros">
         <div className="campo busqueda"><label>Buscar</label><input name="q" defaultValue={q} placeholder="Usuario, nombre, correo o emisor" /></div>
         <div className="campo"><label>Estado</label>

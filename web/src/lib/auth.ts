@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { sql } from './db';
-import { sesionActual, type Sesion } from './session';
+import { estadoSesion, type Sesion } from './session';
 
 export const ROL_ADMIN_SISTEMA = 1;
 export const ROL_ADMIN_EMPRESA = 2;
@@ -55,8 +55,8 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
 
 /** Exige sesion iniciada; si no, redirige al login. */
 export async function requerirSesion(): Promise<Sesion> {
-  const s = await sesionActual();
-  if (!s) redirect('/login');
+  const { sesion: s, motivo } = await estadoSesion();
+  if (!s) redirect(motivo === 'cerrada' ? '/login?cerrada=1' : '/login');
   return s;
 }
 
