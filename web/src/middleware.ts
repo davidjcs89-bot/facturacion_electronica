@@ -8,20 +8,29 @@ export async function middleware(req: NextRequest) {
   if (PUBLICAS.some((p) => pathname === p || pathname.startsWith(p + '/'))) return NextResponse.next();
   const token = req.cookies.get('fe_sesion')?.value;
   let valido = false;
+  let vencida = false;
   if (token && process.env.SESSION_SECRET) {
     try {
-      await jwtVerify(token, new TextEncoder().encode(process.env.SESSION_SECRET));
-      valido = true;
+      const { payload } = await jwtVerify(token, new TextEncoder().encode(process.env.SESSION_SECRET));
+      // Terminó el período de habilitación del emisor: se cierra la sesión aunque estuviera abierta
+      vencida = payload.vence != null && Date.now() >= Number(payload.vence);
+      valido = !vencida;
     } catch {
       valido = false;
     }
   }
   if (!valido) {
-    if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Sesión expirada' }, { status: 401 });
+    if (pathname.startsWith('/api/')) {
+      const r = NextResponse.json({ error: vencida ? 'La habilitación del emisor terminó' : 'Sesión expirada' }, { status: 401 });
+      if (vencida) r.cookies.delete('fe_sesion');
+      return r;
+    }
     const url = req.nextUrl.clone();
     url.pathname = '/login';
-    url.search = '';
-    return NextResponse.redirect(url);
+    url.search = vencida ? '?vencida=1' : '';
+    const r = NextResponse.redirect(url);
+    if (vencida) r.cookies.delete('fe_sesion');
+    return r;
   }
   return NextResponse.next();
 }
