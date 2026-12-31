@@ -72,6 +72,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/admin/usuarios', texto: 'Usuarios' },
       { href: '/admin/por-vencer', texto: 'Suscripciones por vencer' },
       { href: '/admin/configuracion', texto: 'Configuración del sistema' },
+      { href: '/admin/legal', texto: 'Documentos legales' },
       { href: '/admin/avisos', texto: 'Avisos' },
       { href: '/admin/correos', texto: 'Cuentas de correo' },
     ],
