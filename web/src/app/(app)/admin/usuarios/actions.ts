@@ -78,3 +78,19 @@ export async function cerrarTodasSesiones(_p: EstadoForm, form: FormData): Promi
   revalidatePath('/admin/usuarios');
   return { ok: true, mensaje: 'Se cerraron todas las sesiones. Cada usuario sale en su próximo clic (como máximo en 1 minuto).' };
 }
+
+/** Guarda el filtro con el que se abre la lista de usuarios para este administrador */
+export async function guardarFiltroUsuarios(_p: { ok?: boolean; mensaje?: string }, form: FormData): Promise<{ ok?: boolean; mensaje?: string }> {
+  const s = await requerirAdminSistema();
+  const { ORDENES_USUARIOS } = await import('./orden');
+  const estado = String(form.get('estado') ?? 'visibles');
+  const rol = String(form.get('rol') ?? '');
+  const ord = String(form.get('ord') ?? 'id');
+  const dir = form.get('dir') === 'asc' ? 'asc' : 'desc';
+  if (!['visibles', 'todos', '0', '1', '2', '3'].includes(estado) || !['', '1', '2'].includes(rol) || !(ord in ORDENES_USUARIOS)) return { mensaje: 'Filtro no válido' };
+  const valor = { estado, rol, ord, dir };
+  await sql`insert into config_sistema (clave, valor, fecha) values (${'filtro_usuarios:' + s.uid}, ${sql.json(valor)}, now())
+    on conflict (clave) do update set valor = excluded.valor, fecha = excluded.fecha`;
+  revalidatePath('/admin/usuarios');
+  return { ok: true, mensaje: 'Filtro por defecto guardado' };
+}

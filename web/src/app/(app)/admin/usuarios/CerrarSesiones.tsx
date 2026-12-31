@@ -10,21 +10,15 @@ export function CerrarSesiones({ ultima }: { ultima: string | null }) {
   const [conf, setConf] = useState('');
   useEffect(() => { if (e.ok) { setAbierto(false); setConf(''); } }, [e]);
   return (
-    <div className="card">
-      {e.ok && <div className="alerta ok">✓ {e.mensaje}</div>}
-      <div className="cerrar-sesiones">
-        <div>
-          <h2 style={{ marginBottom: 4 }}>🔒 Cerrar todas las sesiones</h2>
-          <div className="muted" style={{ fontSize: 13 }}>Útil antes de una actualización: saca del sistema a todos los usuarios de todas las empresas. Podrán volver a ingresar de inmediato con su usuario y clave.</div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Última vez: {ultima ?? 'nunca'}</div>
-        </div>
-        <button type="button" className="btn peligro" onClick={() => setAbierto(true)}>Cerrar todas las sesiones…</button>
-      </div>
+    <>
+      <button type="button" className="btn peligro" onClick={() => setAbierto(true)}>🔒 Cerrar todas las sesiones</button>
+      {e.ok && <span className="aviso-guardado">✓ {e.mensaje}</span>}
       {abierto && (
         <div className="excel-fondo" onClick={() => !pend && setAbierto(false)}>
           <form action={accion} className="excel-ventana" onClick={(ev) => ev.stopPropagation()}>
             <strong style={{ fontSize: 16 }}>¿Cerrar todas las sesiones del sistema?</strong>
-            <div className="muted" style={{ fontSize: 13 }}>Todos los usuarios de todas las empresas saldrán del sistema. Lo que tengan sin guardar se pierde.</div>
+            <div className="muted" style={{ fontSize: 13 }}>Todos los usuarios de todas las empresas saldrán del sistema. Lo que tengan sin guardar se pierde. Podrán volver a ingresar de inmediato.</div>
+            <div className="muted" style={{ fontSize: 12 }}>Última vez: {ultima ?? 'nunca'}</div>
             {e.mensaje && !e.ok && <div className="alerta error">{e.mensaje}</div>}
             <div className="campo"><label>Mensaje que verán al volver a ingresar</label>
               <textarea name="mensaje" rows={2} maxLength={160} defaultValue="Estamos actualizando: vuelva a ingresar en unos minutos." /></div>
@@ -38,6 +32,6 @@ export function CerrarSesiones({ ultima }: { ultima: string | null }) {
           </form>
         </div>
       )}
-    </div>
+    </>
   );
 }
