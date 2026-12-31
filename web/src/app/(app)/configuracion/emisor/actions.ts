@@ -131,3 +131,17 @@ export async function guardarEnlaces(_p: Estado, form: FormData): Promise<Estado
   const extra = n > MAX_ENLACES ? ` En el PDF salen solo los ${MAX_ENLACES} primeros (${enlacesPdf(r.datos).map((l) => l.etiqueta).join(', ')}).` : '';
   return { ok: true, mensaje: `Guardado. Las facturas mostrarán estos enlaces al pie del PDF.${extra}` };
 }
+
+/** Guarda los datos de contacto de la empresa (llegan como JSON del formulario) */
+export async function guardarContacto(_p: Estado, form: FormData): Promise<Estado> {
+  const s = await requerirEmisor();
+  const { validarContacto } = await import('@/lib/contactoEmpresa');
+  let datos: unknown;
+  try { datos = JSON.parse(String(form.get('datos') ?? '{}')); } catch { return { mensaje: 'Datos no válidos' }; }
+  const r = validarContacto(datos as import('@/lib/contactoEmpresa').ContactoEmpresa);
+  if (r.error || !r.datos) return { mensaje: r.error };
+  await sql`update emisor set contacto = ${sql.json(r.datos)} where id = ${s.emisorId}`;
+  revalidatePath('/configuracion/emisor');
+  revalidatePath('/');
+  return { ok: true, mensaje: 'Datos de contacto guardados' };
+}

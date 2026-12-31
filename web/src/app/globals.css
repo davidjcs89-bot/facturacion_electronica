@@ -526,3 +526,21 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
   .lista-emisores tbody tr.f-vencido { border-left-color: var(--danger); }
   .lista-emisores tbody tr.f-porvencer { border-left-color: #e0a000; }
 }
+/* Datos de contacto de la empresa */
+.form-contacto h3 { font-size: 13px; margin: 16px 0 6px; }
+.form-contacto .req { color: var(--danger); }
+.contacto-linea { display: grid; grid-template-columns: 150px 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.contacto-linea .cl-wa { display: flex; gap: 6px; align-items: center; font-size: 13px; white-space: nowrap; margin: 0; font-weight: 400; }
+.contacto-linea .cl-wa input { width: auto; }
+.boton-agregar { color: var(--primary); border-style: dashed; }
+.aviso-contacto { background: var(--warn-soft); border: 1px solid #f2d7a6; color: #7e5109; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.contacto-fila .cf-botones { display: flex; gap: 6px; }
+.btn.boton-wa { background: #1e9e57; border-color: #1e9e57; color: #fff; }
+@media (max-width: 860px) {
+  .contacto-linea { grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafbfd; }
+  .contacto-linea .cl-valor { grid-column: 1 / -1; order: -1; }
+  .contacto-linea .btn { justify-self: end; }
+  .aviso-contacto .btn, .contacto-fila .cf-botones { width: 100%; }
+  .contacto-fila .cf-botones .btn { flex: 1; min-height: 42px; justify-content: center; }
+}
