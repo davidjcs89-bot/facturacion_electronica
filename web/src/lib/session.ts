@@ -11,6 +11,8 @@ export type Sesion = {
   nombre: string;
   rol: number; // 1 = administrador del sistema, 2 = administrador de empresa
   emisorId: number | null; // emisor con el que se esta trabajando
+  /** Fin de la habilitación del emisor (ms): al pasar esa hora se cierra la sesión aunque esté abierta */
+  vence?: number | null;
 };
 
 function clave() {
@@ -31,12 +33,14 @@ export async function leerToken(token: string | undefined): Promise<Sesion | nul
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, clave());
+    if (payload.vence != null && Date.now() >= Number(payload.vence)) return null; // terminó la habilitación
     return {
       uid: Number(payload.uid),
       usuario: String(payload.usuario),
       nombre: String(payload.nombre),
       rol: Number(payload.rol),
       emisorId: payload.emisorId == null ? null : Number(payload.emisorId),
+      vence: payload.vence == null ? null : Number(payload.vence),
     };
   } catch {
     return null;
