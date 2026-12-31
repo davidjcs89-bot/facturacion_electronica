@@ -17,10 +17,12 @@ export type ResultadoLogin = { ok: true; sesion: Sesion; sinEmisor: boolean } | 
 export async function validarCredenciales(usuario: string, clave: string): Promise<ResultadoLogin> {
   const filas = await sql<{
     id: number; nombre_usuario: string; clave: string; nombre: string; apellido: string;
-    estado: number; id_rol: number; id_emisor: number | null; fecha_desde: Date | null; fecha_hasta: Date | null;
+    estado: number; id_rol: number; id_emisor: number | null; habilitado: boolean;
   }[]>`
     select u.id, u.nombre_usuario, u.clave, u.nombre, u.apellido, u.estado, u.id_rol, u.id_emisor,
-           h.fecha_desde, h.fecha_hasta
+           -- La habilitación vale por días completos en hora de Ecuador: «hasta 31/12» funciona todo el 31
+           (h.fecha_desde is null or h.fecha_hasta is null or
+            (now() at time zone 'America/Guayaquil')::date between h.fecha_desde::date and h.fecha_hasta::date) habilitado
     from usuario u
     left join emisor_habilitacion h on h.id_emisor = u.id_emisor
     where u.nombre_usuario = ${usuario}
@@ -31,11 +33,8 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
     return { ok: false, error: 'Error en nombre de usuario o clave' };
   }
   if (u.estado !== 1) return { ok: false, error: 'Usuario deshabilitado' };
-  if (u.id_emisor && u.fecha_desde && u.fecha_hasta) {
-    const ahora = new Date();
-    if (!(u.fecha_desde <= ahora && u.fecha_hasta >= ahora)) {
-      return { ok: false, error: 'Usuario deshabilitado: la habilitación del emisor está vencida' };
-    }
+  if (u.id_emisor && !u.habilitado) {
+    return { ok: false, error: 'Usuario deshabilitado: la habilitación del emisor está vencida' };
   }
   return {
     ok: true,
