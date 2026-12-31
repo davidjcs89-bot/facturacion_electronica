@@ -38,6 +38,8 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
   if (u.id_emisor && !u.habilitado) {
     return { ok: false, error: 'Usuario deshabilitado: la habilitación del emisor está vencida' };
   }
+  // Último ingreso (lista de usuarios del administrador); si falla no impide entrar
+  await sql`update usuario set ultimo_ingreso = now() where id = ${u.id}`.catch(() => undefined);
   return {
     ok: true,
     sinEmisor: !u.id_emisor && u.id_rol !== ROL_ADMIN_SISTEMA,
