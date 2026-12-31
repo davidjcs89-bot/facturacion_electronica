@@ -21,6 +21,8 @@ export default async function EditarUsuario({ params, searchParams }: { params: 
     from usuario where id = ${id}`;
   if (!u) notFound();
   const op = await opcionesUsuario();
+  const historial = await sql<{ id: number; campo: string; antes: string | null; despues: string | null; motivo: string | null; por: string; avisado: boolean; fecha: Date }[]>`
+    select id, campo, antes, despues, motivo, por, avisado, fecha from usuario_historial where id_usuario = ${id} order by fecha desc, id desc limit 100`;
   const [emp] = u.id_emisor ? await sql<{ empresa: string; contacto: ContactoEmpresa | null }[]>`
     select coalesce(nullif(nombre_comercial, ''), razon_social) empresa, contacto from emisor where id = ${u.id_emisor}` : [];
   return (
@@ -30,6 +32,20 @@ export default async function EditarUsuario({ params, searchParams }: { params: 
       {p.error === 'propio' && <Alerta tipo="error">No puede eliminar su propio usuario.</Alerta>}
       <FormUsuario u={u} {...op} />
       {emp && <ContactoCard c={emp.contacto} titulo={`📇 Contacto de la empresa · ${emp.empresa}`} />}
+      <div className="card historial-usuario">
+        <h2>🕘 Historial de cambios del usuario</h2>
+        {historial.length === 0 ? <p className="muted" style={{ margin: 0 }}>Sin cambios registrados (el historial empezó el 31/12/2026).</p> : historial.map((h) => (
+          <div className="hu-fila" key={h.id}>
+            <div>
+              {h.antes != null && <><span className="hu-antes">{h.antes}</span> → </>}<b>{h.despues ?? '—'}</b>
+            </div>
+            <div className="muted" style={{ fontSize: 12 }}>
+              {h.campo} · {h.fecha.toLocaleString('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'short', timeStyle: 'short' })} · por {h.por}
+              {h.motivo ? ` · Motivo: ${h.motivo}` : ''}{h.avisado ? ' · se avisó por correo' : ''}
+            </div>
+          </div>
+        ))}
+      </div>
       <form action={eliminarUsuario}><input type="hidden" name="id" value={id} /><BotonBorrar texto="Eliminar usuario" pregunta="¿Dar de baja este usuario? No podrá ingresar." /></form>
     </>
   );
