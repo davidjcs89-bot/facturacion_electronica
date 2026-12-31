@@ -191,6 +191,12 @@ export async function emitir(
   if (previo.antiguo) {
     return { ok: false, estado: 0, mensaje: 'Este comprobante tiene fecha anterior a hoy y no se envía al SRI: si se autoriza con fecha antigua genera multa. Si es un borrador, cambie la fecha de emisión a hoy; si ya tiene número, revíselo en Más › Revisión.' };
   }
+  // Suscripción vencida (días de gracia): no se envían comprobantes nuevos; los ya enviados sí se consultan
+  if (!previo.clave) {
+    const { estadoSuscripcion, fechaCorta } = await import('../suscripcion');
+    const sus = await estadoSuscripcion(emisorId);
+    if (sus?.vencida) return { ok: false, estado: 0, mensaje: `No puede emitir: su suscripción venció el ${fechaCorta(sus.hasta)}. Renuévela en Configuración › Mi suscripción.` };
+  }
   const perm = await emisionPermitida(emisorId, previo.punto, previo.clave);
   if (!perm.permitido) return { ok: false, estado: 0, mensaje: perm.motivo! };
 

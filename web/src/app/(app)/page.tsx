@@ -6,6 +6,8 @@ import { money, fecha } from '@/lib/formato';
 import { vozHabilitada } from '@/lib/voz/habilitada';
 import { datosTablero } from '@/lib/tablero';
 import { contactoIncompleto, type ContactoEmpresa } from '@/lib/contactoEmpresa';
+import { estadoSuscripcion, configSuscripcion } from '@/lib/suscripcion';
+import { AvisoSuscripcion } from '@/components/suscripcion/Aviso';
 
 export default async function Inicio() {
   const s = await requerirSesion();
@@ -15,6 +17,10 @@ export default async function Inicio() {
   if (!s.emisorId) {
     const [r] = await sql<{ emisores: number; usuarios: number }[]>`
       select (select count(*) from emisor) emisores, (select count(*) from usuario where estado = 1) usuarios`;
+    const [sv] = await sql<{ porvencer: number; avisos: number }[]>`
+      select (select count(*) from emisor_habilitacion h join emisor e on e.id = h.id_emisor where e.estado = 1
+          and h.fecha_hasta::date between (now() at time zone 'America/Guayaquil')::date and (now() at time zone 'America/Guayaquil')::date + 15)::int porvencer,
+        (select count(*) from pago_suscripcion where estado = 'aviso')::int avisos`;
     return (
       <>
         <Cabecera titulo="Administración" sub={`Bienvenido, ${s.nombre || s.usuario}`} />
@@ -22,6 +28,12 @@ export default async function Inicio() {
           <div className="card kpi"><div className="valor">{r.emisores}</div><div className="etiqueta">Emisores</div></div>
           <div className="card kpi"><div className="valor">{r.usuarios}</div><div className="etiqueta">Usuarios activos</div></div>
         </div>
+        {(sv.porvencer > 0 || sv.avisos > 0) && (
+          <Link href="/admin/por-vencer" className="banner-sus ambar" style={{ textDecoration: 'none' }}>
+            <span>⏳ <b>{sv.porvencer} suscripción{sv.porvencer === 1 ? '' : 'es'} por vencer</b> en 15 días{sv.avisos > 0 ? ` · 💬 ${sv.avisos} aviso${sv.avisos === 1 ? '' : 's'} de pago por confirmar` : ''}</span>
+            <span className="btn">Ver</span>
+          </Link>
+        )}
         <p><Link href="/admin/emisores">Elija un emisor</Link> para trabajar con sus comprobantes.</p>
         <Avisos avisos={avisos} />
       </>
@@ -31,6 +43,8 @@ export default async function Inicio() {
   const e = s.emisorId;
   const t = await datosTablero(e);
   const [ce] = await sql<{ contacto: ContactoEmpresa | null }[]>`select contacto from emisor where id = ${e}`;
+  const sus = s.rol === 1 ? null : await estadoSuscripcion(e);
+  const cfgSus = await configSuscripcion();
   const v = t.ventas, o = t.otros;
   const hoyTxt = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }).format(new Date());
   const mesAnt = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'America/Guayaquil' })
@@ -61,6 +75,7 @@ export default async function Inicio() {
         {vozHabilitada(s.emisorId) && <Link href="/facturas/voz" className="btn solo-escritorio">🎤 Factura por voz</Link>}
         <Link href="/facturas/nueva" className="btn primario solo-escritorio">+ Nueva factura</Link>
       </Cabecera>
+      <AvisoSuscripcion e={sus} cfg={cfgSus} />
       {contactoIncompleto(ce?.contacto) && (
         <div className="aviso-contacto">
           <span>📇 <b>Complete sus datos de contacto</b> para que podamos avisarle de actualizaciones y ayudarle si hay algún problema.</span>

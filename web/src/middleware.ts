@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const PUBLICAS = ['/login', '/recuperar', '/api/salud'];
+// /api/cron: lo llama Vercel Cron; la ruta exige el secreto CRON_SECRET
+const PUBLICAS = ['/login', '/recuperar', '/api/salud', '/api/cron'];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

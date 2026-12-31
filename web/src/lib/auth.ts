@@ -15,16 +15,19 @@ export function cifrarClave(clave: string) {
 export type ResultadoLogin = { ok: true; sesion: Sesion; sinEmisor: boolean } | { ok: false; error: string };
 
 export async function validarCredenciales(usuario: string, clave: string): Promise<ResultadoLogin> {
+  const { configSuscripcion } = await import('./suscripcion');
+  const gracia = (await configSuscripcion()).gracia;
   const filas = await sql<{
     id: number; nombre_usuario: string; clave: string; nombre: string; apellido: string;
     estado: number; id_rol: number; id_emisor: number | null; habilitado: boolean; vence: string | null;
   }[]>`
     select u.id, u.nombre_usuario, u.clave, u.nombre, u.apellido, u.estado, u.id_rol, u.id_emisor,
            -- La habilitación vale por días completos en hora de Ecuador: «hasta 31/12» funciona todo el 31
+           -- Incluye los días de gracia (puede entrar y pagar, pero no emitir)
            (h.fecha_desde is null or h.fecha_hasta is null or
-            (now() at time zone 'America/Guayaquil')::date between h.fecha_desde::date and h.fecha_hasta::date) habilitado,
-           -- Medianoche (hora de Ecuador) al terminar el último día habilitado
-           (extract(epoch from ((h.fecha_hasta::date + 1)::timestamp at time zone 'America/Guayaquil')) * 1000)::bigint::text vence
+            (now() at time zone 'America/Guayaquil')::date between h.fecha_desde::date and h.fecha_hasta::date + ${gracia}::int) habilitado,
+           -- Medianoche (hora de Ecuador) al terminar el último día de gracia
+           (extract(epoch from ((h.fecha_hasta::date + ${gracia}::int + 1)::timestamp at time zone 'America/Guayaquil')) * 1000)::bigint::text vence
     from usuario u
     left join emisor_habilitacion h on h.id_emisor = u.id_emisor
     where u.nombre_usuario = ${usuario}

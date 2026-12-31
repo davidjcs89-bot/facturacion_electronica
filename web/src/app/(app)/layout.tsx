@@ -5,6 +5,8 @@ import { Sidebar } from '@/components/Sidebar';
 import { NavMovil } from '@/components/NavMovil';
 import { vozHabilitada } from '@/lib/voz/habilitada';
 import { cerrarSesion } from '../login/actions';
+import { estadoSuscripcion } from '@/lib/suscripcion';
+import { IndicadorSuscripcion } from '@/components/suscripcion/Aviso';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +14,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const s = await requerirSesion();
   const emisor = await emisorResumen(s.emisorId);
   const esAdmin = s.rol === ROL_ADMIN_SISTEMA;
+  // Indicador de suscripción (A): solo para usuarios de empresa
+  const sus = !esAdmin && emisor ? await estadoSuscripcion(s.emisorId) : null;
   return (
     <div className="shell" data-emisor={s.emisorId ?? ''}>
       <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} />
@@ -36,6 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             <span>Más</span>
           </Link>
+          <IndicadorSuscripcion e={sus} />
           <div className="usuario">
             <Link href="/mi-cuenta" title="Mi cuenta">{s.nombre || s.usuario}</Link>
             <form action={cerrarSesion}>
