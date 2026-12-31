@@ -151,3 +151,23 @@ export async function cambiarNombreUsuario(_p: EstadoForm, form: FormData): Prom
   revalidatePath('/admin/usuarios');
   return { ok: true, mensaje: `Nombre de usuario cambiado de «${u.nombre_usuario}» a «${nuevo}».${avisar && !avisado ? ' No se pudo enviar el correo de aviso.' : ''}` };
 }
+
+/** Borra por completo un usuario sin ningún registro (no se puede deshacer); se confirma escribiendo BORRAR */
+export async function borrarUsuarioDefinitivo(_p: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await requerirAdminSistema();
+  const id = entero(form.get('id')) ?? 0;
+  if (texto(form.get('confirmar')).toUpperCase() !== 'BORRAR') return { mensaje: 'Para confirmar escriba BORRAR' };
+  const { motivosParaNoBorrar } = await import('@/lib/historialUsuario');
+  const motivos = await motivosParaNoBorrar(id, s.uid);
+  if (motivos.length) return { mensaje: `No se puede borrar: ${motivos.join('; ')}.` };
+  const [u] = await sql<{ nombre_usuario: string }[]>`select nombre_usuario from usuario where id = ${id}`;
+  await sql.begin(async (tx) => {
+    await tx`delete from codigos_seguridad where id_usuario = ${id}`;
+    await tx`delete from usuario_historial where id_usuario = ${id}`;
+    await tx`delete from usuario where id = ${id}`;
+  });
+  const { registrarLog } = await import('@/lib/correo');
+  await registrarLog(`Usuario ${id} (${u?.nombre_usuario}) borrado definitivamente por ${s.nombre || s.usuario}`);
+  revalidatePath('/admin/usuarios');
+  redirect('/admin/usuarios?borrado=1');
+}

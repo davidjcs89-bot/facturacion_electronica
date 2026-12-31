@@ -562,3 +562,5 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .historial-usuario .hu-fila { border-top: 1px solid var(--border); padding: 9px 0; }
 .historial-usuario h2 + .hu-fila { border-top: 0; }
 .hu-antes { color: #9aa3b2; text-decoration: line-through; }
+.acciones-borrar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.borrar-def-no { font-size: 12px; flex-basis: 100%; }
