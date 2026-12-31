@@ -294,11 +294,11 @@ export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number,
   const r = await consultarAutorizacion(ambiente, doc.clave);
   if (r.estado === 'AUTORIZADO') {
     // El RIDE ya no se guarda (decidido el 20/11/2026): se genera al momento con los datos y la autorizacion
-    await guardarDocumento(tipoDoc, id, {
-      xml_retornado: r.xmlAutorizacion ?? null,
-      valido: true,
-      mensajes: null,
-    });
+    // El XML autorizado se guarda comprimido (gzip) y se descarta el firmado: el autorizado ya lo contiene
+    const { comprimirXml } = await import('./xmlGuardado');
+    await guardarDocumento(tipoDoc, id, r.xmlAutorizacion
+      ? { xml_retornado: null, xml_retornado_gz: comprimirXml(r.xmlAutorizacion), xml_firmado: null, valido: true, mensajes: null }
+      : { xml_retornado: null, valido: true, mensajes: null });
     await cambiarEstado(tipoDoc, id, ESTADO.AUTORIZADO, r.fechaAutorizacion);
     await desencolar(tipoDoc, id);
     const correo = await enviarAlReceptor(tipoDoc, id).catch((e) => (e as Error).message);
