@@ -14,6 +14,7 @@ const PUERTOS = [465, 587, 25, 2525];
 /** Guarda el correo de envío de la empresa de la sesión. Antes de guardar, prueba la conexión. */
 export async function guardarCorreoEmisor(_p: Estado, form: FormData): Promise<Estado> {
   const s = await requerirEmisor();
+  { const { enModoDemo, MENSAJE_CORREO_DEMO } = await import('@/lib/demo'); if (await enModoDemo(s.emisorId)) return { mensaje: MENSAJE_CORREO_DEMO }; }
   const direccion = texto(form.get('direccion')).toLowerCase();
   const servidor = texto(form.get('servidor')).toLowerCase();
   const puerto = entero(form.get('puerto')) ?? 0;
@@ -56,6 +57,7 @@ export async function guardarCorreoEmisor(_p: Estado, form: FormData): Promise<E
 /** Envía un correo de prueba con la cuenta de la empresa y la marca como verificada */
 export async function probarCorreoEmisor(_p: Estado, form: FormData): Promise<Estado> {
   const s = await requerirEmisor();
+  { const { enModoDemo, MENSAJE_CORREO_DEMO } = await import('@/lib/demo'); if (await enModoDemo(s.emisorId)) return { mensaje: MENSAJE_CORREO_DEMO }; }
   const destino = texto(form.get('destino')).toLowerCase();
   if (!emailValido(destino)) return { mensaje: 'Correo de destino no válido' };
   // con la cuenta de la empresa directamente (sin el respaldo del sistema), para saber si la suya funciona

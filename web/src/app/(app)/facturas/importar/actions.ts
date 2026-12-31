@@ -58,6 +58,10 @@ export async function leerExcelArticulos(_p: Lectura, form: FormData): Promise<L
   });
   if (!filas.length) return { mensaje: 'El Excel no tiene artículos debajo de los títulos' };
   if (filas.length > MAX_FILAS) return { mensaje: `Máximo ${MAX_FILAS} filas por archivo` };
+  const { enModoDemo, MAX_FILAS_EXCEL_DEMO } = await import('@/lib/demo');
+  if (filas.length > MAX_FILAS_EXCEL_DEMO && (await enModoDemo(s.emisorId))) {
+    return { mensaje: `Modo demostración: puede importar hasta ${MAX_FILAS_EXCEL_DEMO} filas. Cargue su firma electrónica para importar sin límites.` };
+  }
 
   const codigos = [...new Set(filas.filter((f) => f.codigo).map((f) => f.codigo))];
   const existentes = codigos.length
