@@ -51,5 +51,7 @@ export async function cambiarClave(_p: EstadoRecuperar, form: FormData): Promise
     await tx`update usuario set clave = ${cifrarClave(clave)}, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${c.id_usuario}`;
     await tx`update codigos_seguridad set cambio_clave = true where id_usuario = ${c.id_usuario} and not cambio_clave`;
   });
+  const { registrarCambios } = await import('@/lib/historialUsuario');
+  await registrarCambios(c.id_usuario, [{ campo: 'Clave', antes: null, despues: 'Cambiada con «Olvidé mi clave»' }], 'El mismo usuario (código por correo)');
   return { ok: true, paso: 'listo', mensaje: 'Su clave fue actualizada. Ya puede ingresar.' };
 }

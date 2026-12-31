@@ -87,6 +87,7 @@ export default async function Usuarios({ searchParams }: { searchParams: SP }) {
         <FiltroUsuariosPorDefecto actual={{ estado, ord, dir, rol }} />
         <Link href="/admin/usuarios/nuevo" className="btn primario">+ Nuevo usuario</Link>
       </Cabecera>
+      {p.borrado && <div className="alerta ok">✓ Usuario borrado definitivamente.</div>}
       <div className="kpis-usuarios">
         {kpis.map(([id, t, n, c]) => (
           <Link key={id} href={url({ ...c, ord, dir })} className={`card kpi-usuario${kpiActual === id ? ' sel' : ''}`}>

@@ -43,5 +43,7 @@ export async function cambiarMiClave(_p: EstadoForm, form: FormData): Promise<Es
   if (nueva === actual) return { mensaje: 'La nueva clave debe ser distinta de la actual' };
   await sql`update usuario set clave = ${cifrarClave(nueva)}, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${s.uid}`;
   await registrarLog(`Usuario ${s.uid} cambió su clave`);
+  const { registrarCambios } = await import('@/lib/historialUsuario');
+  await registrarCambios(s.uid, [{ campo: 'Clave', antes: null, despues: 'Cambiada por el mismo usuario (Mi cuenta)' }], s.nombre || s.usuario);
   return { ok: true, mensaje: 'Clave cambiada. Úsela la próxima vez que ingrese.' };
 }

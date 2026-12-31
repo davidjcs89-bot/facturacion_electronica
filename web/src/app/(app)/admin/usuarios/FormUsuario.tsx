@@ -4,6 +4,7 @@ import { guardarUsuario } from './actions';
 import { Msg, type EstadoForm } from '../_comun/Msg';
 import { CamposUbicacion } from '@/components/CamposUbicacion';
 import { CampoClave } from '@/components/CampoClave';
+import { CambiarUsuario } from './CambiarUsuario';
 
 type U = Record<string, string | number | boolean | null | undefined>;
 type Op = { id: number; texto: string };
@@ -16,7 +17,12 @@ export function FormUsuario({ u, emisores, roles, categorias }: { u: U; emisores
       <Msg e={e} />
       {u.id && <input type="hidden" name="id" value={String(u.id)} />}
       <div className="form-grid">
-        <div className="campo"><label>Usuario *</label><input name="nombre_usuario" defaultValue={v('nombre_usuario')} maxLength={15} required autoComplete="off" /></div>
+        <div className="campo"><label>Usuario *</label>
+          {u.id ? (
+            <div className="usuario-fijo"><input value={String(v('nombre_usuario'))} readOnly aria-readonly /><CambiarUsuario id={Number(u.id)} actual={String(v('nombre_usuario'))} correo={u.correo ? String(u.correo).toLowerCase() : null} /></div>
+          ) : <input name="nombre_usuario" defaultValue={v('nombre_usuario')} maxLength={15} required autoComplete="off" />}
+          {u.id && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Con este nombre ingresa al sistema.</div>}
+        </div>
         <div className="campo"><label>{u.id ? 'Nueva clave (dejar vacío para no cambiar)' : 'Clave *'}</label><CampoClave name="clave" autoComplete="new-password" required={!u.id} /></div>
         <div className="campo"><label>Nombre *</label><input name="nombre" defaultValue={v('nombre')} maxLength={50} required /></div>
         <div className="campo"><label>Apellido *</label><input name="apellido" defaultValue={v('apellido')} maxLength={50} required /></div>
