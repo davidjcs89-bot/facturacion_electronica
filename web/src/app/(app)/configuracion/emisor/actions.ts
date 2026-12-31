@@ -57,11 +57,27 @@ export async function crearEmisor(_p: Estado, form: FormData): Promise<Estado> {
   if (err) return { mensaje: err };
   const [e] = await sql<{ id: number }[]>`
     insert into emisor ${sql({ ...d, contrasena: '', estado: 1 })} returning id`;
-  await sql`insert into emisor_habilitacion (id_emisor, fecha_desde, fecha_hasta)
-    values (${e.id}, now() at time zone 'America/Guayaquil', (now() at time zone 'America/Guayaquil') + interval '1 year')`;
+  // Período de prueba configurable (Administración › Configuración del sistema)
+  const { configSuscripcion } = await import('@/lib/suscripcion');
+  const cfg = await configSuscripcion();
+  const [hab] = await sql<{ hasta: string }[]>`insert into emisor_habilitacion (id_emisor, fecha_desde, fecha_hasta)
+    values (${e.id}, now() at time zone 'America/Guayaquil',
+      ((now() at time zone 'America/Guayaquil')::date + ${cfg.dias_prueba}::int)::timestamp + interval '23 hours 59 minutes')
+    returning to_char(fecha_hasta, 'DD/MM/YYYY') hasta`;
+  // Correo de bienvenida con el período de prueba (si falla no impide continuar)
+  try {
+    const [u] = await sql<{ correo: string | null; nombre: string | null }[]>`select lower(correo) correo, nombre from usuario where id = ${s.uid}`;
+    if (u?.correo) {
+      const { enviarCorreo } = await import('@/lib/correo');
+      const planes = cfg.planes.map((p) => `${p.nombre} $${p.precio.toFixed(2)}`).join(' · ');
+      await enviarCorreo(u.correo, 'Bienvenido: su período de prueba gratis - Facturación Electrónica',
+        `<p>Hola${u.nombre ? ' ' + u.nombre.replace(/[<>&]/g, '') : ''},</p><p>Su empresa quedó registrada. Tiene <strong>${cfg.dias_prueba} días de prueba gratis</strong>, hasta el <strong>${hab.hasta}</strong>.</p>` +
+        `<p>Antes de que termine le avisaremos para renovar. Planes: ${planes}${cfg.iva_incluido ? ' (IVA incluido)' : ' + IVA'}.</p>`);
+    }
+  } catch { /* sin correo no se detiene el registro */ }
   if (s.rol !== ROL_ADMIN_SISTEMA) await sql`update usuario set id_emisor = ${e.id} where id = ${s.uid}`;
   await guardarSesion({ ...s, emisorId: e.id });
-  redirect('/configuracion/puntos-emision');
+  redirect('/configuracion/puntos-emision?bienvenida=1');
 }
 
 const MAX_FIRMA = 200 * 1024;

@@ -5,9 +5,14 @@ import { sql } from '@/lib/db';
 import { Cabecera, Vacio } from '@/components/ui';
 import { puntosEmision, puntoDefecto, textoPunto } from '@/lib/catalogos';
 import { FormDefecto } from './FormDefecto';
+import { estadoSuscripcion, configSuscripcion } from '@/lib/suscripcion';
+import { AvisoSuscripcion } from '@/components/suscripcion/Aviso';
 
-export default async function PuntosEmision() {
+export default async function PuntosEmision({ searchParams }: { searchParams: Promise<{ bienvenida?: string }> }) {
   const s = await requerirEmisor();
+  const bienvenida = !!(await searchParams).bienvenida;
+  const sus = bienvenida ? await estadoSuscripcion(s.emisorId) : null;
+  const cfgSus = await configSuscripcion();
   const puntos = await sql<{ id: number; numero_establecimiento: string; numero_emision: string; direccion: string; bodega: string | null }[]>`
     select p.id, p.numero_establecimiento, p.numero_emision, p.direccion, b.nombre bodega
     from puntos_emisior p left join bodegas b on b.id = p.id_bodega
@@ -23,6 +28,7 @@ export default async function PuntosEmision() {
       <Cabecera titulo="Puntos de emisión" sub="Establecimientos, puntos de emisión y el próximo secuencial de cada comprobante">
         <Link href="/configuracion/puntos-emision/nuevo" className="btn primario">+ Nuevo punto</Link>
       </Cabecera>
+      {bienvenida && <AvisoSuscripcion e={sus} cfg={cfgSus} bienvenida />}
       {usables.length > 1 && <FormDefecto puntos={usables.map((p) => ({ id: p.id, texto: textoPunto(p) }))} actual={def} />}
       <div className="card sin-padding">
         {puntos.length === 0 ? <Vacio>Aún no hay puntos de emisión. Cree el primero para poder emitir.</Vacio> : (

@@ -17,17 +17,35 @@ export default async function Emisores({ searchParams }: { searchParams: SP }) {
   // Sin filtros en la dirección: se usa el filtro por defecto que guardó este administrador
   const [def] = await sql<{ valor: { estado?: string; ord?: string; dir?: string } }[]>`
     select valor from config_sistema where clave = ${'filtro_emisores:' + s.uid}`;
-  const sinParams = p.q == null && p.estado == null && p.ord == null && p.dir == null;
+  const sinParams = p.q == null && p.estado == null && p.ord == null && p.dir == null && p.k == null;
   if (sinParams && def) Object.assign(p, { estado: def.valor.estado ?? 'visibles', ord: def.valor.ord, dir: def.valor.dir });
   const pagina = paginaDe(p);
   const q = (p.q ?? '').trim();
   const estado = p.estado ?? 'visibles';
   const ord: OrdenEmisores = (p.ord && p.ord in ORDENES ? p.ord : 'id') as OrdenEmisores;
   const dir = p.dir === 'asc' ? 'asc' : 'desc';
+  const k = ['prueba', 'porvencer', 'vencidos'].includes(p.k ?? '') ? p.k! : '';
+  const HOY = sql`(now() at time zone 'America/Guayaquil')::date`;
   const filtro = sql`where true
+    ${k === 'prueba' ? sql`and e.fecha_creacion >= '2026-12-31'::date and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')
+      and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date >= ${HOY})` : sql``}
+    ${k === 'porvencer' ? sql`and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date between ${HOY} and ${HOY} + 30)` : sql``}
+    ${k === 'vencidos' ? sql`and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date < ${HOY})` : sql``}
     ${q ? sql`and (e.ruc like ${q + '%'} or e.razon_social ilike ${'%' + q + '%'} or e.nombre_comercial ilike ${'%' + q + '%'})` : sql``}
     ${estado === 'visibles' ? sql`and e.estado <> 3` : estado && estado !== 'todos' ? sql`and e.estado = ${Number(estado)}` : sql``}`;
   const [{ total }] = await sql<{ total: number }[]>`select count(*) total from emisor e ${filtro}`;
+  const [kp] = await sql<{ todos: number; activos: number; prueba: number; porvencer: number; vencidos: number; inactivos: number }[]>`
+    select count(*) filter (where e.estado <> 3) todos, count(*) filter (where e.estado = 1) activos,
+      count(*) filter (where e.estado <> 3 and e.fecha_creacion >= '2026-12-31'::date and h.fecha_hasta::date >= ${HOY} and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')) prueba,
+      count(*) filter (where e.estado <> 3 and h.fecha_hasta::date between ${HOY} and ${HOY} + 30) porvencer,
+      count(*) filter (where e.estado <> 3 and h.fecha_hasta::date < ${HOY}) vencidos,
+      count(*) filter (where e.estado = 2) inactivos
+    from emisor e left join emisor_habilitacion h on h.id_emisor = e.id`;
+  const kpis: [string, string, number, Record<string, string>][] = [
+    ['todos', 'Emisores', kp.todos, { estado: 'visibles', k: '' }], ['activos', 'Activos', kp.activos, { estado: '1', k: '' }],
+    ['prueba', 'En prueba', kp.prueba, { estado: 'visibles', k: 'prueba' }], ['porvencer', 'Vencen en 30 días', kp.porvencer, { estado: 'visibles', k: 'porvencer' }],
+    ['vencidos', 'Vencidos', kp.vencidos, { estado: 'visibles', k: 'vencidos' }], ['inactivos', 'Inactivos', kp.inactivos, { estado: '2', k: '' }],
+  ];
   const filas = await sql<{ id: number; ruc: string; razon_social: string; nombre_comercial: string; estado: number; ambiente: string;
     fecha_hasta: Date | null; vencido: boolean; por_vencer: boolean; desde: Date | null; usuarios: number; ultima: Date | null }[]>`
     select * from (
@@ -65,6 +83,13 @@ export default async function Emisores({ searchParams }: { searchParams: SP }) {
         <FiltroPorDefecto actual={{ estado, ord, dir }} />
         {s.emisorId && <form action={salirDelEmisor}><button className="btn">Salir del emisor actual</button></form>}
       </Cabecera>
+      <div className="kpis-usuarios kpis-emisores">
+        {kpis.map(([id, t, n, c]) => {
+          const sel = k ? k === id : (id === 'todos' && estado === 'visibles') || (id === 'activos' && estado === '1') || (id === 'inactivos' && estado === '2');
+          const u = new URLSearchParams({ ...(q ? { q } : {}), estado: c.estado, ord, dir, ...(c.k ? { k: c.k } : {}) });
+          return <Link key={id} href={`?${u}`} className={`card kpi-usuario${sel ? ' sel' : ''}`}><b>{n}</b><span className="muted">{t}</span></Link>;
+        })}
+      </div>
       <FiltrosEmisores q={q} estado={estado} ord={ord} dir={dir} estados={ESTADOS_CUENTA} />
       <div className="leyenda-emisores">
         <span><i className="l-vencido" />Vencido</span><span><i className="l-porvencer" />Vence en 30 días o menos</span>
@@ -106,7 +131,7 @@ export default async function Emisores({ searchParams }: { searchParams: SP }) {
             </table>
           </div>
         )}
-        <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} params={{ ...p, q, estado, ord, dir }} />
+        <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} params={{ ...p, q, estado, ord, dir, k }} />
       </div>
     </>
   );

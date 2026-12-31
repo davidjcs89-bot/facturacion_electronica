@@ -564,3 +564,22 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .hu-antes { color: #9aa3b2; text-decoration: line-through; }
 .acciones-borrar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .borrar-def-no { font-size: 12px; flex-basis: 100%; }
+/* Suscripción: indicador arriba, avisos, planes */
+.pill-sus { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; margin-left: auto; margin-right: 10px; }
+.pill-sus.p-gris { background: #eef2f8; color: #475468; } .pill-sus.p-amb { background: #fff1d6; color: #9a5b00; } .pill-sus.p-rojo { background: #fde3e0; color: var(--danger); }
+.banner-sus { border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.banner-sus.ambar { background: #fff4e5; border: 1px solid #f3d19c; color: #7a4b00; }
+.banner-sus.rojo { background: #fdecea; border: 1px solid #f0c4be; color: #7a2016; }
+.banner-sus.azul { background: #eef4ff; border: 1px solid #c9d8f2; color: #1f3f7a; }
+.planes-sus { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.plan-sus { position: relative; text-align: left; border: 2px solid var(--border); border-radius: 12px; padding: 16px; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: inherit; }
+.plan-sus.sel { border-color: var(--primary); background: #f4f8ff; }
+.plan-precio { font-size: 26px; font-weight: 800; }
+.plan-tag { position: absolute; top: -10px; right: 12px; background: #1e7a45; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.payphone-caja { border: 1px dashed #b9c6dc; border-radius: 10px; padding: 12px; background: #fafbfd; }
+@media (max-width: 860px) { .pill-sus { margin-right: 4px; padding: 3px 8px; font-size: 11px; } .banner-sus .btn { width: 100%; } }
+.linea-plan { display: grid; grid-template-columns: 1fr 100px 120px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+@media (max-width: 860px) { .linea-plan { grid-template-columns: 1fr 1fr; } .linea-plan input:first-child { grid-column: 1 / -1; } }
+.aviso-pago { margin-top: 4px; font-size: 12px; background: #e4f4ea; color: #1e6b3a; border-radius: 6px; padding: 3px 8px; display: inline-block; }
+.kpis-emisores { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 860px) { .kpis-emisores { grid-template-columns: repeat(2, 1fr); } }

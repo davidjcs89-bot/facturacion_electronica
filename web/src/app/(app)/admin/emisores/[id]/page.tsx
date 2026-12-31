@@ -44,7 +44,7 @@ export default async function AdminEmisor({ params }: { params: Promise<{ id: st
         </div>
         <FormHabilitacion id={id} estado={e.estado}
           desde={e.fecha_desde ? fechaInput(e.fecha_desde) : hoyEcuadorISO()}
-          hasta={e.fecha_hasta ? fechaInput(e.fecha_hasta) : hoyEcuadorISO()} />
+          hasta={e.fecha_hasta ? fechaInput(e.fecha_hasta) : await (async () => { const { configSuscripcion, sumarDias } = await import('@/lib/suscripcion'); return sumarDias(hoyEcuadorISO(), (await configSuscripcion()).dias_prueba); })()} />
       </div>
       <ContactoCard c={(e.contacto as ContactoEmpresa | null) ?? null} />
       <div className="card sin-padding">

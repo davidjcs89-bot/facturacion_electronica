@@ -61,6 +61,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/configuracion/puntos-emision', texto: 'Puntos de emisión' },
       { href: '/configuracion/correo', texto: 'Correo de envío' },
       { href: '/configuracion/impresion', texto: 'Impresión' },
+      { href: '/configuracion/suscripcion', texto: 'Mi suscripción' },
     ],
   },
   {
@@ -69,6 +70,8 @@ export const MENU: GrupoMenu[] = [
     items: [
       { href: '/admin/emisores', texto: 'Emisores' },
       { href: '/admin/usuarios', texto: 'Usuarios' },
+      { href: '/admin/por-vencer', texto: 'Suscripciones por vencer' },
+      { href: '/admin/configuracion', texto: 'Configuración del sistema' },
       { href: '/admin/avisos', texto: 'Avisos' },
       { href: '/admin/correos', texto: 'Cuentas de correo' },
     ],
