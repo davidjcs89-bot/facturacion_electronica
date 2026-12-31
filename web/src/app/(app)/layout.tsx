@@ -7,6 +7,8 @@ import { vozHabilitada } from '@/lib/voz/habilitada';
 import { cerrarSesion } from '../login/actions';
 import { estadoSuscripcion } from '@/lib/suscripcion';
 import { IndicadorSuscripcion } from '@/components/suscripcion/Aviso';
+import { redirect } from 'next/navigation';
+import { pendientes } from '@/lib/legal';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +16,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const s = await requerirSesion();
   const emisor = await emisorResumen(s.emisorId);
   const esAdmin = s.rol === ROL_ADMIN_SISTEMA;
+  // Requisito: aceptar los términos y la política de privacidad vigentes (el administrador del sistema no)
+  if (!esAdmin && (await pendientes(s.uid)).length) redirect('/aceptar');
   // Indicador de suscripción (A): solo para usuarios de empresa
   const sus = !esAdmin && emisor ? await estadoSuscripcion(s.emisorId) : null;
   return (

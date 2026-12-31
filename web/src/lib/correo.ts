@@ -121,6 +121,8 @@ export async function cuentaDelEmisor(idEmisor: number): Promise<(CuentaSmtp & {
  *   del sistema (respaldo), mostrando el nombre comercial de la empresa y con «responder a» su correo.
  */
 export async function enviarCorreoEmisor(idEmisor: number, destino: string, asunto: string, html: string, adjuntos: Adjunto[] = []): Promise<string | null> {
+  // Modo demostración (sin firma): no se envían correos a nombre de la empresa (evita usar el sistema para spam)
+  { const { enModoDemo, MENSAJE_CORREO_DEMO } = await import('./demo'); if (await enModoDemo(idEmisor)) return MENSAJE_CORREO_DEMO; }
   let c: (CuentaSmtp & { verificado: boolean }) | null = null;
   try {
     c = await cuentaDelEmisor(idEmisor);

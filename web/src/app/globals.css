@@ -583,3 +583,22 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .aviso-pago { margin-top: 4px; font-size: 12px; background: #e4f4ea; color: #1e6b3a; border-radius: 6px; padding: 3px 8px; display: inline-block; }
 .kpis-emisores { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 860px) { .kpis-emisores { grid-template-columns: repeat(2, 1fr); } }
+/* Modo demostración (empresa sin firma) */
+.aviso-demo { background: #eef4ff; border: 1px solid #c9d8f2; color: #1f3f7a; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.aviso-demo .ad-cab { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ad-usos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+.ad-uso { background: #fff; border: 1px solid #dbe5f5; border-radius: 8px; padding: 8px 10px; color: #1c2533; }
+.ad-bar { height: 6px; background: #e6ebf3; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.ad-bar i { display: block; height: 100%; background: var(--primary); }
+.ad-uso.lleno .ad-bar i { background: var(--danger); }
+@media (max-width: 860px) { .ad-usos { grid-template-columns: 1fr 1fr; } .aviso-demo .btn { width: 100%; } }
+/* Documentos legales */
+.aceptar-pagina { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 24px 12px; background: var(--bg); }
+.aceptar-card { width: min(760px, 100%); }
+.aceptar-doc { margin-bottom: 16px; }
+.doc-legal { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; height: 300px; overflow: auto; background: #fafbfd; font-size: 13px; line-height: 1.55; }
+.texto-legal h3 { font-size: 15px; margin: 12px 0 6px; } .texto-legal h4 { font-size: 13px; margin: 10px 0 4px; } .texto-legal p { margin: 0 0 8px; }
+.chk-legal { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 13px; font-weight: 400; }
+.chk-legal input { width: auto; margin-top: 2px; }
+.cambios-legal { background: #fff4e5; border: 1px solid #f3d19c; color: #7a4b00; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; white-space: pre-line; }
+@media (max-width: 860px) { .doc-legal { height: 260px; } }

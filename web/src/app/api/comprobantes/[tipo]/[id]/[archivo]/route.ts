@@ -35,7 +35,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ tipo: string; 
     const [d] = await sql<{ xml_retornado: string | null; xml_retornado_gz: Uint8Array | null; xml_firmado: string | null }[]>`
       select xml_retornado::text, xml_retornado_gz, xml_firmado from documentos_electronicos
       where id_tipo_comprobante = ${t} and id_comprobante = ${n} order by id desc limit 1`;
-    const xml = archivo === 'autorizado.xml' ? xmlAutorizado(d?.xml_retornado, d?.xml_retornado_gz) : d?.xml_firmado;
+    // El firmado se descarta al autorizarse: entonces se entrega el autorizado (que lo contiene)
+    const xml = archivo === 'autorizado.xml' ? xmlAutorizado(d?.xml_retornado, d?.xml_retornado_gz) : d?.xml_firmado ?? xmlAutorizado(d?.xml_retornado, d?.xml_retornado_gz);
     if (!xml) return NextResponse.json({ error: 'XML no disponible' }, { status: 404 });
     return new NextResponse(xml, {
       headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Disposition': `attachment; filename="${nombre}.xml"` },

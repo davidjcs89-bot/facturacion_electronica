@@ -8,6 +8,8 @@ import { datosTablero } from '@/lib/tablero';
 import { contactoIncompleto, type ContactoEmpresa } from '@/lib/contactoEmpresa';
 import { estadoSuscripcion, configSuscripcion } from '@/lib/suscripcion';
 import { AvisoSuscripcion } from '@/components/suscripcion/Aviso';
+import { AvisoDemo } from '@/components/suscripcion/AvisoDemo';
+import { enModoDemo, usoDemo } from '@/lib/demo';
 
 export default async function Inicio() {
   const s = await requerirSesion();
@@ -45,6 +47,7 @@ export default async function Inicio() {
   const [ce] = await sql<{ contacto: ContactoEmpresa | null }[]>`select contacto from emisor where id = ${e}`;
   const sus = s.rol === 1 ? null : await estadoSuscripcion(e);
   const cfgSus = await configSuscripcion();
+  const demo = (await enModoDemo(e)) ? await usoDemo(e) : null;
   const v = t.ventas, o = t.otros;
   const hoyTxt = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }).format(new Date());
   const mesAnt = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'America/Guayaquil' })
@@ -75,6 +78,7 @@ export default async function Inicio() {
         {vozHabilitada(s.emisorId) && <Link href="/facturas/voz" className="btn solo-escritorio">🎤 Factura por voz</Link>}
         <Link href="/facturas/nueva" className="btn primario solo-escritorio">+ Nueva factura</Link>
       </Cabecera>
+      {demo && <AvisoDemo uso={demo} />}
       <AvisoSuscripcion e={sus} cfg={cfgSus} />
       {contactoIncompleto(ce?.contacto) && (
         <div className="aviso-contacto">
