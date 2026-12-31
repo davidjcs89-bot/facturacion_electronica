@@ -2,7 +2,7 @@ import { requerirSesion } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { Cabecera, Alerta } from '@/components/ui';
 import { fecha } from '@/lib/formato';
-import { FormEmisor, FormFirma, FormLogo, FormEnlaces } from './Formularios';
+import { FormEmisor, FormFirma, FormLogo, FormEnlaces, FormContacto } from './Formularios';
 
 export default async function ConfigEmisor() {
   const s = await requerirSesion();
@@ -53,6 +53,7 @@ export default async function ConfigEmisor() {
           <FormLogo tieneLogo={!!logo} />
         </div>
       </div>
+      <FormContacto inicial={(e.contacto as import('@/lib/contactoEmpresa').ContactoEmpresa | null) ?? null} />
       <FormEnlaces inicial={(e.enlaces_ride as import('@/lib/enlacesRide').EnlacesRide | null) ?? null} />
     </>
   );

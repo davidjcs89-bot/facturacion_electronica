@@ -42,3 +42,18 @@ export async function guardarHabilitacion(_p: EstadoForm, form: FormData): Promi
   revalidatePath(`/admin/emisores/${id}`);
   return { ok: true, mensaje: 'Habilitación guardada' };
 }
+
+/** Guarda el filtro con el que se abre la lista de emisores para este administrador */
+export async function guardarFiltroEmisores(_p: { ok?: boolean; mensaje?: string }, form: FormData): Promise<{ ok?: boolean; mensaje?: string }> {
+  const s = await requerirAdminSistema();
+  const { ORDENES } = await import('./orden');
+  const estado = String(form.get('estado') ?? 'visibles');
+  const ord = String(form.get('ord') ?? 'id');
+  const dir = form.get('dir') === 'asc' ? 'asc' : 'desc';
+  if (!['visibles', 'todos', '0', '1', '2', '3'].includes(estado) || !(ord in ORDENES)) return { mensaje: 'Filtro no válido' };
+  const valor = { estado, ord, dir };
+  await sql`insert into config_sistema (clave, valor, fecha) values (${'filtro_emisores:' + s.uid}, ${sql.json(valor)}, now())
+    on conflict (clave) do update set valor = excluded.valor, fecha = excluded.fecha`;
+  revalidatePath('/admin/emisores');
+  return { ok: true, mensaje: 'Filtro por defecto guardado' };
+}

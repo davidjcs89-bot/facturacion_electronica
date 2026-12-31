@@ -5,6 +5,7 @@ import { Cabecera } from '@/components/ui';
 import { money, fecha } from '@/lib/formato';
 import { vozHabilitada } from '@/lib/voz/habilitada';
 import { datosTablero } from '@/lib/tablero';
+import { contactoIncompleto, type ContactoEmpresa } from '@/lib/contactoEmpresa';
 
 export default async function Inicio() {
   const s = await requerirSesion();
@@ -29,6 +30,7 @@ export default async function Inicio() {
 
   const e = s.emisorId;
   const t = await datosTablero(e);
+  const [ce] = await sql<{ contacto: ContactoEmpresa | null }[]>`select contacto from emisor where id = ${e}`;
   const v = t.ventas, o = t.otros;
   const hoyTxt = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' }).format(new Date());
   const mesAnt = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'America/Guayaquil' })
@@ -59,6 +61,12 @@ export default async function Inicio() {
         {vozHabilitada(s.emisorId) && <Link href="/facturas/voz" className="btn solo-escritorio">🎤 Factura por voz</Link>}
         <Link href="/facturas/nueva" className="btn primario solo-escritorio">+ Nueva factura</Link>
       </Cabecera>
+      {contactoIncompleto(ce?.contacto) && (
+        <div className="aviso-contacto">
+          <span>📇 <b>Complete sus datos de contacto</b> para que podamos avisarle de actualizaciones y ayudarle si hay algún problema.</span>
+          <Link href="/configuracion/emisor#contacto" className="btn">Completar ahora</Link>
+        </div>
+      )}
 
       <div className="tab-principal">
         <Link href="/reportes/facturas" className="card tab-ventas">

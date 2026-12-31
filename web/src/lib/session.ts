@@ -64,6 +64,17 @@ export async function borrarSesion() {
 }
 
 export async function sesionActual(): Promise<Sesion | null> {
+  return (await estadoSesion()).sesion;
+}
+
+/** Sesión actual y, si no vale, el motivo («cerrada» = el administrador cerró todas las sesiones) */
+export async function estadoSesion(): Promise<{ sesion: Sesion | null; motivo?: 'cerrada' }> {
   const jar = await cookies();
-  return leerToken(jar.get(COOKIE)?.value);
+  const token = jar.get(COOKIE)?.value;
+  const s = await leerToken(token);
+  if (!s || !token) return { sesion: null };
+  const { decodeJwt } = await import('jose');
+  const { sesionCerrada } = await import('./cierreSesiones');
+  if (await sesionCerrada(decodeJwt(token).iat)) return { sesion: null, motivo: 'cerrada' };
+  return { sesion: s };
 }

@@ -1,7 +1,8 @@
 'use client';
 import { useActionState, useState } from 'react';
+import { CARGOS, ETIQUETAS_TEL, ETIQUETAS_CORREO, PREFERIDOS, type ContactoEmpresa } from '@/lib/contactoEmpresa';
 import { enlacesPdf, celular, web, MAX_ENLACES, type EnlacesRide } from '@/lib/enlacesRide';
-import { guardarEmisor, crearEmisor, subirFirma, subirLogo, quitarLogo, guardarEnlaces, type Estado } from './actions';
+import { guardarEmisor, crearEmisor, subirFirma, subirLogo, quitarLogo, guardarEnlaces, guardarContacto, type Estado } from './actions';
 import { CampoClave } from '@/components/CampoClave';
 
 function Msg({ e }: { e: Estado }) {
@@ -117,6 +118,68 @@ export function FormEnlaces({ inicial }: { inicial: EnlacesRide | null }) {
       </div>
       <div className="acciones" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
         <button className="btn primario boton-guardar-enlaces" disabled={pend || !!errWa || !!errWeb}>{pend ? 'Guardando…' : 'Guardar'}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Datos de contacto de la empresa: persona, teléfonos (con WhatsApp), correos, contador y preferencias */
+export function FormContacto({ inicial }: { inicial: ContactoEmpresa | null }) {
+  const [e, accion, pend] = useActionState<Estado, FormData>(guardarContacto, {});
+  const [c, setC] = useState<ContactoEmpresa>(inicial ?? {
+    nombre: '', cargo: CARGOS[0], telefonos: [{ etiqueta: 'Celular', numero: '', whatsapp: true }],
+    correos: [{ etiqueta: 'Principal', correo: '' }], contador: null, preferido: 'WhatsApp', horario: '',
+  });
+  const set = (cambios: Partial<ContactoEmpresa>) => setC({ ...c, ...cambios });
+  const tel = (i: number, cambios: Partial<ContactoEmpresa['telefonos'][number]>) =>
+    set({ telefonos: c.telefonos.map((t, j) => (j === i ? { ...t, ...cambios } : t)) });
+  const cor = (i: number, cambios: Partial<ContactoEmpresa['correos'][number]>) =>
+    set({ correos: c.correos.map((t, j) => (j === i ? { ...t, ...cambios } : t)) });
+  const ct = c.contador ?? {};
+  return (
+    <form action={accion} className="card form-contacto" id="contacto">
+      <h2>📇 Datos de contacto</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Para que el administrador del sistema pueda comunicarse con su empresa (avisos, actualizaciones, soporte). Solo los ve usted y el administrador del sistema.</p>
+      <Msg e={e} />
+      <input type="hidden" name="datos" value={JSON.stringify(c)} />
+      <h3>Persona de contacto <span className="req">*</span></h3>
+      <div className="form-grid">
+        <div className="campo"><label>Nombre *</label><input value={c.nombre} onChange={(ev) => set({ nombre: ev.target.value })} maxLength={80} required /></div>
+        <div className="campo"><label>Cargo</label><select value={c.cargo} onChange={(ev) => set({ cargo: ev.target.value })}>{CARGOS.map((x) => <option key={x}>{x}</option>)}</select></div>
+      </div>
+      <h3>Teléfonos <span className="req">*</span></h3>
+      {c.telefonos.map((t, i) => (
+        <div className="contacto-linea" key={i}>
+          <select value={t.etiqueta} onChange={(ev) => tel(i, { etiqueta: ev.target.value })}>{ETIQUETAS_TEL.map((x) => <option key={x}>{x}</option>)}</select>
+          <input className="cl-valor" value={t.numero} onChange={(ev) => tel(i, { numero: ev.target.value })} placeholder="0991234567" inputMode="numeric" maxLength={15} />
+          <label className="cl-wa"><input type="checkbox" checked={t.whatsapp} onChange={(ev) => tel(i, { whatsapp: ev.target.checked })} /> Tiene WhatsApp</label>
+          <button type="button" className="btn chico peligro" onClick={() => set({ telefonos: c.telefonos.filter((_, j) => j !== i) })}>Quitar</button>
+        </div>
+      ))}
+      {c.telefonos.length < 6 && <button type="button" className="btn chico boton-agregar" onClick={() => set({ telefonos: [...c.telefonos, { etiqueta: 'Celular', numero: '', whatsapp: true }] })}>+ Agregar teléfono</button>}
+      <h3>Correos</h3>
+      {c.correos.map((x, i) => (
+        <div className="contacto-linea" key={i}>
+          <select value={x.etiqueta} onChange={(ev) => cor(i, { etiqueta: ev.target.value })}>{ETIQUETAS_CORREO.map((y) => <option key={y}>{y}</option>)}</select>
+          <input className="cl-valor" value={x.correo} onChange={(ev) => cor(i, { correo: ev.target.value })} placeholder="correo@empresa.com" inputMode="email" maxLength={120} />
+          <span />
+          <button type="button" className="btn chico peligro" onClick={() => set({ correos: c.correos.filter((_, j) => j !== i) })}>Quitar</button>
+        </div>
+      ))}
+      {c.correos.length < 6 && <button type="button" className="btn chico boton-agregar" onClick={() => set({ correos: [...c.correos, { etiqueta: 'Principal', correo: '' }] })}>+ Agregar correo</button>}
+      <h3>Contador (opcional)</h3>
+      <div className="form-grid">
+        <div className="campo"><label>Nombre</label><input value={ct.nombre ?? ''} onChange={(ev) => set({ contador: { ...ct, nombre: ev.target.value } })} maxLength={80} /></div>
+        <div className="campo"><label>Celular</label><input value={ct.celular ?? ''} onChange={(ev) => set({ contador: { ...ct, celular: ev.target.value } })} inputMode="numeric" maxLength={15} /></div>
+        <div className="campo"><label>Correo</label><input value={ct.correo ?? ''} onChange={(ev) => set({ contador: { ...ct, correo: ev.target.value } })} inputMode="email" maxLength={120} /></div>
+      </div>
+      <h3>Preferencias</h3>
+      <div className="form-grid">
+        <div className="campo"><label>Medio preferido</label><select value={c.preferido} onChange={(ev) => set({ preferido: ev.target.value })}>{PREFERIDOS.map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div className="campo"><label>Horario de atención</label><input value={c.horario ?? ''} onChange={(ev) => set({ horario: ev.target.value })} placeholder="Lunes a viernes, 9:00 a 18:00" maxLength={80} /></div>
+      </div>
+      <div className="acciones" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
+        <button className="btn primario boton-guardar-enlaces" disabled={pend}>{pend ? 'Guardando…' : 'Guardar'}</button>
       </div>
     </form>
   );

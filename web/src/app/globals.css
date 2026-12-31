@@ -497,3 +497,50 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .pie-enlaces .pe-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 13px; }
 .pie-enlaces a { color: var(--primary); overflow-wrap: anywhere; }
 @media (max-width: 860px) { .boton-guardar-enlaces { width: 100%; min-height: 46px; } }
+/* Cerrar todas las sesiones (Administración › Usuarios) */
+.cerrar-sesiones { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cerrar-sesiones-acc { justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 860px) { .cerrar-sesiones > .btn, .cerrar-sesiones-acc .btn { width: 100%; min-height: 46px; } .cerrar-sesiones-acc { flex-direction: column-reverse; } }
+/* Lista de emisores (Administración) */
+.lista-emisores tbody tr:nth-child(even) { background: #f7f9fc; }
+.lista-emisores tbody tr.fila-clic { cursor: pointer; }
+.lista-emisores tbody tr.fila-clic:hover { background: #e8f0fd; }
+.lista-emisores tbody tr.f-vencido { background: #fdecea; }
+.lista-emisores tbody tr.f-porvencer { background: #fff7e6; }
+.lista-emisores tbody tr.f-inactivo td { color: #9aa3b2; }
+.txt-vencido { color: var(--danger); font-weight: 600; }
+.txt-porvencer { color: #9a5b00; font-weight: 600; }
+.th-orden a { color: inherit; text-decoration: none; white-space: nowrap; }
+.th-orden .flecha { opacity: .35; }
+.th-orden.activo a { color: var(--primary); }
+.th-orden.activo .flecha { opacity: 1; }
+.leyenda-emisores { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.leyenda-emisores i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--border); }
+.leyenda-emisores .l-vencido { background: #fdecea; } .leyenda-emisores .l-porvencer { background: #fff7e6; }
+.ayuda-busqueda { font-size: 12px; margin: -6px 0 8px; }
+.aviso-guardado { font-size: 12px; color: #1e6b3a; align-self: center; }
+.solo-movil { display: none; }
+@media (max-width: 860px) {
+  .solo-movil { display: inline; color: var(--muted); }
+  .lista-emisores tbody tr.f-vencido, .lista-emisores tbody tr.f-porvencer { border-left: 4px solid; }
+  .lista-emisores tbody tr.f-vencido { border-left-color: var(--danger); }
+  .lista-emisores tbody tr.f-porvencer { border-left-color: #e0a000; }
+}
+/* Datos de contacto de la empresa */
+.form-contacto h3 { font-size: 13px; margin: 16px 0 6px; }
+.form-contacto .req { color: var(--danger); }
+.contacto-linea { display: grid; grid-template-columns: 150px 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.contacto-linea .cl-wa { display: flex; gap: 6px; align-items: center; font-size: 13px; white-space: nowrap; margin: 0; font-weight: 400; }
+.contacto-linea .cl-wa input { width: auto; }
+.boton-agregar { color: var(--primary); border-style: dashed; }
+.aviso-contacto { background: var(--warn-soft); border: 1px solid #f2d7a6; color: #7e5109; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.contacto-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.contacto-fila .cf-botones { display: flex; gap: 6px; }
+.btn.boton-wa { background: #1e9e57; border-color: #1e9e57; color: #fff; }
+@media (max-width: 860px) {
+  .contacto-linea { grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafbfd; }
+  .contacto-linea .cl-valor { grid-column: 1 / -1; order: -1; }
+  .contacto-linea .btn { justify-self: end; }
+  .aviso-contacto .btn, .contacto-fila .cf-botones { width: 100%; }
+  .contacto-fila .cf-botones .btn { flex: 1; min-height: 42px; justify-content: center; }
+}
