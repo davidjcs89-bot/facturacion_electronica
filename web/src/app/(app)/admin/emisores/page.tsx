@@ -27,7 +27,7 @@ export default async function Emisores({ searchParams }: { searchParams: SP }) {
   const k = ['prueba', 'porvencer', 'vencidos'].includes(p.k ?? '') ? p.k! : '';
   const HOY = sql`(now() at time zone 'America/Guayaquil')::date`;
   const filtro = sql`where true
-    ${k === 'prueba' ? sql`and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')
+    ${k === 'prueba' ? sql`and e.fecha_creacion >= '2026-12-31'::date and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')
       and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date >= ${HOY})` : sql``}
     ${k === 'porvencer' ? sql`and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date between ${HOY} and ${HOY} + 30)` : sql``}
     ${k === 'vencidos' ? sql`and exists (select 1 from emisor_habilitacion hh where hh.id_emisor = e.id and hh.fecha_hasta::date < ${HOY})` : sql``}
@@ -36,7 +36,7 @@ export default async function Emisores({ searchParams }: { searchParams: SP }) {
   const [{ total }] = await sql<{ total: number }[]>`select count(*) total from emisor e ${filtro}`;
   const [kp] = await sql<{ todos: number; activos: number; prueba: number; porvencer: number; vencidos: number; inactivos: number }[]>`
     select count(*) filter (where e.estado <> 3) todos, count(*) filter (where e.estado = 1) activos,
-      count(*) filter (where e.estado <> 3 and h.fecha_hasta::date >= ${HOY} and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')) prueba,
+      count(*) filter (where e.estado <> 3 and e.fecha_creacion >= '2026-12-31'::date and h.fecha_hasta::date >= ${HOY} and not exists (select 1 from pago_suscripcion ps where ps.id_emisor = e.id and ps.estado = 'registrado')) prueba,
       count(*) filter (where e.estado <> 3 and h.fecha_hasta::date between ${HOY} and ${HOY} + 30) porvencer,
       count(*) filter (where e.estado <> 3 and h.fecha_hasta::date < ${HOY}) vencidos,
       count(*) filter (where e.estado = 2) inactivos

@@ -5,6 +5,9 @@ import { sql } from './db';
  * Suscripción de cada empresa: período de prueba, planes, avisos de vencimiento y días de gracia.
  * La configuración la cambia el administrador del sistema (Administración › Configuración del sistema).
  */
+/** Las empresas registradas antes de esta fecha ya eran clientes: nunca se muestran «en prueba» */
+export const INICIO_PRUEBAS = '2026-12-31';
+
 export type Plan = { nombre: string; meses: number; precio: number };
 export type ConfigSuscripcion = {
   dias_prueba: number; planes: Plan[]; aviso_desde: number; ventana_desde: number; correos: number[]; gracia: number; iva_incluido: boolean;
@@ -46,7 +49,8 @@ export async function estadoSuscripcion(emisorId: number | null): Promise<Estado
   const [r] = await sql<{ hasta: string | null; dias: number | null; pagos: number; plan: string | null }[]>`
     select to_char(h.fecha_hasta, 'YYYY-MM-DD') hasta,
       (h.fecha_hasta::date - (now() at time zone 'America/Guayaquil')::date) dias,
-      (select count(*) from pago_suscripcion p where p.id_emisor = ${emisorId} and p.estado = 'registrado')::int pagos,
+      (case when (select e.fecha_creacion from emisor e where e.id = ${emisorId}) < ${INICIO_PRUEBAS}::date then 1 else
+        (select count(*) from pago_suscripcion p where p.id_emisor = ${emisorId} and p.estado = 'registrado') end)::int pagos,
       (select p.plan from pago_suscripcion p where p.id_emisor = ${emisorId} and p.estado = 'registrado' order by p.fecha desc limit 1) plan
     from emisor_habilitacion h where h.id_emisor = ${emisorId}`;
   if (!r || r.hasta == null || r.dias == null) return null;

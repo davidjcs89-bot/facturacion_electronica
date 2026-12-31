@@ -17,7 +17,7 @@ export default async function PorVencer() {
       (select trim(u.nombre || ' ' || u.apellido) from usuario u where u.id_emisor = e.id and u.estado = 1 order by u.id limit 1) usuario,
       (select u.numero_telefono from usuario u where u.id_emisor = e.id and u.estado = 1 order by u.id limit 1) telefono,
       (select p.plan from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'registrado' order by p.fecha desc limit 1) plan,
-      (select count(*) from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'registrado')::int pagos,
+      (case when e.fecha_creacion < '2026-12-31'::date then 1 else (select count(*) from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'registrado') end)::int pagos,
       (select json_build_object('plan', p.plan, 'referencia', p.referencia, 'fecha', to_char(p.fecha at time zone 'America/Guayaquil', 'DD/MM/YYYY HH24:MI'))
          from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'aviso' order by p.fecha desc limit 1) aviso
     from emisor e join emisor_habilitacion h on h.id_emisor = e.id

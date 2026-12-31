@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     select e.id, coalesce(nullif(e.nombre_comercial, ''), e.razon_social) empresa, to_char(h.fecha_hasta, 'YYYY-MM-DD') hasta,
       (h.fecha_hasta::date - (now() at time zone 'America/Guayaquil')::date) dias, e.contacto,
       (select array_agg(distinct lower(u.correo)) from usuario u where u.id_emisor = e.id and u.estado = 1 and u.correo like '%@%') correos,
-      (select count(*) from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'registrado')::int pagos
+      (case when e.fecha_creacion < '2026-12-31'::date then 1 else (select count(*) from pago_suscripcion p where p.id_emisor = e.id and p.estado = 'registrado') end)::int pagos
     from emisor e join emisor_habilitacion h on h.id_emisor = e.id
     where e.estado = 1 and h.fecha_hasta::date between (now() at time zone 'America/Guayaquil')::date and (now() at time zone 'America/Guayaquil')::date + ${max}::int`;
   let enviados = 0;
