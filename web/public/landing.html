@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Si Do It · Facturación electrónica SRI desde tu celular</title>
+<meta name="description" content="Emite facturas electrónicas autorizadas por el SRI desde tu celular. 60 días gratis. Planes desde $10 al mes.">
+<link rel="icon" href="https://fc.sidoit.com/icon-192.png">
+<style>
+:root{--bg:#f6f8fc;--surface:#fff;--ink:#0f1b2d;--muted:#5d6b80;--border:#e2e8f2;--primary:#1f5fbf;--primary2:#2f7bf5;--ok:#16834a;--accent:#ffb020}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.marco{max-width:1200px;margin:0 auto;background:var(--surface);min-height:100vh;}
+header{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:1200px;height:64px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:200}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:15px}
+nav{display:flex;gap:26px;align-items:center}nav a{color:var(--muted);text-decoration:none;font-size:15px}nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.prim{background:var(--primary);border-color:var(--primary);color:#fff}.btn.prim:hover{background:#174fa3}.btn.grande{padding:15px 24px;font-size:16px}
+.menu{display:none;border:0;background:none;font-size:24px;cursor:pointer}
+.cajon{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);width:100%;max-width:1200px;background:#fff;border-bottom:1px solid var(--border);z-index:199;padding:10px 16px}.cajon a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--border)}
+main{padding-top:64px;padding-bottom:0}
+section{padding:80px 32px}
+.cont{max-width:1100px;margin:0 auto}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#dbe8ff 0,transparent 60%),linear-gradient(180deg,#f2f6ff,#fff)}
+.hero .cont{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.etq{display:inline-block;background:#e6efff;color:var(--primary);font-weight:700;font-size:13px;padding:5px 12px;border-radius:20px}
+h1{font-size:52px;line-height:1.08;margin:14px 0 14px;letter-spacing:-.02em}h1 span{color:var(--primary)}
+.sub{font-size:19px;color:var(--muted);margin:0 0 24px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.confianza{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}.confianza b{color:var(--ink)}
+.telefono{justify-self:center;width:300px;border-radius:36px;background:#0f1b2d;padding:12px;box-shadow:0 30px 60px rgba(15,27,45,.25)}
+.pantalla{background:#f3f5f9;border-radius:26px;overflow:hidden;font-size:12px}.p-top{background:#fff;padding:12px;font-weight:700;display:flex;justify-content:space-between}
+.p-card{background:#fff;margin:10px;border-radius:12px;padding:12px;border:1px solid var(--border)}.p-card .n{font-size:22px;font-weight:800}
+.p-fila{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border)}.ok{color:var(--ok);font-weight:700}
+.p-btn{margin:10px;background:var(--primary);color:#fff;text-align:center;border-radius:10px;padding:11px;font-weight:700}
+h2{font-size:38px;margin:0 0 10px;letter-spacing:-.01em;text-align:center}.lead{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 36px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.func{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px}.func .ic{font-size:26px}.func h3{margin:8px 0 6px;font-size:18px}.func p{margin:0;color:var(--muted);font-size:15px}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:p}.paso{background:#f6f8fc;border-radius:16px;padding:22px;position:relative}.paso b{display:inline-flex;width:34px;height:34px;border-radius:17px;background:var(--primary);color:#fff;align-items:center;justify-content:center;margin-bottom:8px}
+.precios{background:linear-gradient(180deg,#fff,#f2f6ff)}
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;display:flex;flex-direction:column;position:relative}
+.plan.dest{border-color:var(--primary);box-shadow:0 20px 40px rgba(31,95,191,.15);transform:translateY(-8px);}
+.plan .cinta{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:12px;white-space:nowrap}
+.plan h3{margin:0;font-size:18px}.plan .desc{color:var(--muted);font-size:14px;min-height:42px}
+.precio{font-size:46px;font-weight:800;letter-spacing:-.02em;margin:10px 0 0}.precio small{font-size:16px;color:var(--muted);font-weight:600}
+.ahorro{display:inline-block;background:#e4f6ec;color:var(--ok);font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;margin:6px 0}
+.mas-iva{color:var(--muted);font-size:13px;margin-bottom:12px}
+.plan ul{list-style:none;padding:0;margin:8px 0 20px;flex:1}.plan li{padding:6px 0 6px 26px;position:relative;font-size:15px}.plan li:before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:800}
+.plan li.extra{font-weight:700}.plan li.extra:before{content:'🔐';}
+.nota-precios{max-width:820px;margin:28px auto 0;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;color:var(--muted);font-size:14px}
+.nota-precios b{color:var(--ink)}
+.faq{max-width:780px;margin:0 auto}.faq details{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:0 18px}.faq summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between}.faq summary:after{content:'+';font-size:20px;color:var(--primary)}.faq details[open] summary:after{content:'–'}.faq p{margin:0 0 16px;color:var(--muted)}
+.final{background:linear-gradient(135deg,var(--primary),#123a78);color:#fff;text-align:center}.final h2{color:#fff}.final p{color:#d6e3ff;margin:0 0 24px}.final .btn{border-color:#fff}
+footer{padding:36px 32px;background:#0f1b2d;color:#a9b6cc;font-size:14px}footer .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a{color:#dbe5f5;text-decoration:none;margin-right:14px}
+.barra-movil{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1200px;height:72px;background:var(--surface);border-top:1px solid var(--border);display:none;align-items:center;gap:8px;padding:0 14px;z-index:200}.barra-movil .btn{flex:1}
+.fondo{position:fixed;inset:0;background:rgba(15,27,45,.5);z-index:400;display:none;align-items:center;justify-content:center}
+.ventana{background:#fff;border-radius:16px;padding:22px;width:460px;max-height:90vh;overflow:auto}
+.campo{margin-top:12px}.campo label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}.campo input,.campo select{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px;font:inherit}
+.err{color:#b3261e;font-size:13px;margin-top:6px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;display:none;z-index:500;max-width:92%}
+.marca-maqueta{position:fixed;right:10px;bottom:10px;background:#fff3b0;color:#6b5200;font-size:11px;padding:3px 8px;border-radius:8px;z-index:300}
+
+@media (max-width: 760px) {
+:root{--bg:#f6f8fc;--surface:#fff;--ink:#0f1b2d;--muted:#5d6b80;--border:#e2e8f2;--primary:#1f5fbf;--primary2:#2f7bf5;--ok:#16834a;--accent:#ffb020}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.marco{max-width:100%;margin:0 auto;background:var(--surface);min-height:100vh;box-shadow:0 0 0 1px var(--border);}
+header{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:100%;height:64px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:200}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:15px}
+nav{display:none;gap:26px;align-items:center}nav a{color:var(--muted);text-decoration:none;font-size:15px}nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.prim{background:var(--primary);border-color:var(--primary);color:#fff}.btn.prim:hover{background:#174fa3}.btn.grande{padding:15px 24px;font-size:16px}
+.menu{display:inline-flex;border:0;background:none;font-size:24px;cursor:pointer}
+.cajon{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);width:100%;max-width:100%;background:#fff;border-bottom:1px solid var(--border);z-index:199;padding:10px 16px}.cajon a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--border)}
+main{padding-top:64px;padding-bottom:84px}
+section{padding:48px 18px}
+.cont{max-width:1100px;margin:0 auto}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#dbe8ff 0,transparent 60%),linear-gradient(180deg,#f2f6ff,#fff)}
+.hero .cont{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+.etq{display:inline-block;background:#e6efff;color:var(--primary);font-weight:700;font-size:13px;padding:5px 12px;border-radius:20px}
+h1{font-size:34px;line-height:1.08;margin:14px 0 14px;letter-spacing:-.02em}h1 span{color:var(--primary)}
+.sub{font-size:17px;color:var(--muted);margin:0 0 24px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}.ctas .btn{flex:1}
+.confianza{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}.confianza b{color:var(--ink)}
+.telefono{justify-self:center;width:260px;border-radius:36px;background:#0f1b2d;padding:12px;box-shadow:0 30px 60px rgba(15,27,45,.25)}
+.pantalla{background:#f3f5f9;border-radius:26px;overflow:hidden;font-size:12px}.p-top{background:#fff;padding:12px;font-weight:700;display:flex;justify-content:space-between}
+.p-card{background:#fff;margin:10px;border-radius:12px;padding:12px;border:1px solid var(--border)}.p-card .n{font-size:22px;font-weight:800}
+.p-fila{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border)}.ok{color:var(--ok);font-weight:700}
+.p-btn{margin:10px;background:var(--primary);color:#fff;text-align:center;border-radius:10px;padding:11px;font-weight:700}
+h2{font-size:28px;margin:0 0 10px;letter-spacing:-.01em;text-align:center}.lead{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 36px}
+.grid3{display:grid;grid-template-columns:1fr;gap:18px}
+.func{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px}.func .ic{font-size:26px}.func h3{margin:8px 0 6px;font-size:18px}.func p{margin:0;color:var(--muted);font-size:15px}
+.pasos{display:grid;grid-template-columns:1fr;gap:18px;counter-reset:p}.paso{background:#f6f8fc;border-radius:16px;padding:22px;position:relative}.paso b{display:inline-flex;width:34px;height:34px;border-radius:17px;background:var(--primary);color:#fff;align-items:center;justify-content:center;margin-bottom:8px}
+.precios{background:linear-gradient(180deg,#fff,#f2f6ff)}
+.planes{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}
+.plan{background:#fff;border:2px solid var(--border);border-radius:20px;padding:26px;display:flex;flex-direction:column;position:relative}
+.plan.dest{border-color:var(--primary);box-shadow:0 20px 40px rgba(31,95,191,.15);}
+.plan .cinta{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:12px;white-space:nowrap}
+.plan h3{margin:0;font-size:18px}.plan .desc{color:var(--muted);font-size:14px;min-height:42px}
+.precio{font-size:46px;font-weight:800;letter-spacing:-.02em;margin:10px 0 0}.precio small{font-size:16px;color:var(--muted);font-weight:600}
+.ahorro{display:inline-block;background:#e4f6ec;color:var(--ok);font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;margin:6px 0}
+.mas-iva{color:var(--muted);font-size:13px;margin-bottom:12px}
+.plan ul{list-style:none;padding:0;margin:8px 0 20px;flex:1}.plan li{padding:6px 0 6px 26px;position:relative;font-size:15px}.plan li:before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:800}
+.plan li.extra{font-weight:700}.plan li.extra:before{content:'🔐';}
+.nota-precios{max-width:820px;margin:28px auto 0;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;color:var(--muted);font-size:14px}
+.nota-precios b{color:var(--ink)}
+.faq{max-width:780px;margin:0 auto}.faq details{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:0 18px}.faq summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between}.faq summary:after{content:'+';font-size:20px;color:var(--primary)}.faq details[open] summary:after{content:'–'}.faq p{margin:0 0 16px;color:var(--muted)}
+.final{background:linear-gradient(135deg,var(--primary),#123a78);color:#fff;text-align:center}.final h2{color:#fff}.final p{color:#d6e3ff;margin:0 0 24px}.final .btn{border-color:#fff}
+footer{padding:28px 18px;background:#0f1b2d;color:#a9b6cc;font-size:14px}footer .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a{color:#dbe5f5;text-decoration:none;margin-right:14px}
+.barra-movil{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:100%;height:72px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 14px;z-index:200}.barra-movil .btn{flex:1}
+.fondo{position:fixed;inset:0;background:rgba(15,27,45,.5);z-index:400;display:none;align-items:flex-end;justify-content:center}
+.ventana{background:#fff;border-radius:18px 18px 0 0;padding:22px;width:100%;max-height:90vh;overflow:auto}
+.campo{margin-top:12px}.campo label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}.campo input,.campo select{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px;font:inherit}
+.err{color:#b3261e;font-size:13px;margin-top:6px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;display:none;z-index:500;max-width:92%}
+.marca-maqueta{position:fixed;right:10px;bottom:80px;background:#fff3b0;color:#6b5200;font-size:11px;padding:3px 8px;border-radius:8px;z-index:300}
+ .sub-logo {display:none} }
+</style></head><body><div class="marco">
+<header><a class="logo" href="#inicio"><i>S</i>Si Do It <span class="sub-logo" style="font-weight:500;color:var(--muted);font-size:14px">· Facturación electrónica</span></a>
+<nav><a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a class="btn" href="https://fc.sidoit.com/login">Ingresar</a><a class="btn prim" href="#" onclick="abrir('Anual');return false">Prueba gratis</a></nav>
+<button class="menu" onclick="const c=document.getElementById('cajon');c.style.display=c.style.display==='block'?'none':'block'">☰</button></header>
+<div class="cajon" id="cajon" onclick="this.style.display='none'"><a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a href="https://fc.sidoit.com/login">Ingresar</a></div>
+<main>
+<section class="hero" id="inicio"><div class="cont"><div>
+<span class="etq">✅ Autorizado bajo normativa del SRI · Ecuador</span>
+<h1>Factura electrónica <span>desde tu celular</span>, en segundos.</h1>
+<p class="sub">Emite facturas, notas de crédito, retenciones y guías autorizadas por el SRI. Controla tu inventario, tus clientes y tus ventas desde un solo lugar.</p>
+<div class="ctas"><a class="btn prim grande" href="#" onclick="abrir('Anual');return false">Probar gratis 60 días</a><a class="btn grande" href="#precios">Ver precios</a></div>
+<div class="confianza"><span>🎁 <b>60 días gratis</b></span><span>💳 Sin tarjeta para probar</span><span>📱 Celular y computadora</span></div>
+</div>
+<div class="telefono"><div class="pantalla"><div class="p-top"><span>Hola, Diego</span><span>⏳ 45 días</span></div>
+<div class="p-card"><div style="color:#5d6b80">Ventas de hoy</div><div class="n">$1.245,80</div><div style="color:#5d6b80">32 facturas autorizadas</div></div>
+<div class="p-card"><div class="p-fila" style="border:0"><span>Factura 001-001-155</span><span class="ok">✓ SRI</span></div><div class="p-fila"><span>Factura 001-001-154</span><span class="ok">✓ SRI</span></div><div class="p-fila"><span>Nota de crédito 001-001-12</span><span class="ok">✓ SRI</span></div></div>
+<div class="p-btn">+ Nueva factura</div></div></div></div></section>
+
+<section id="funciones"><div class="cont"><h2>Todo lo que tu negocio necesita</h2><p class="lead">Pensado para pequeños negocios y emprendedores de Ecuador: simple de usar, completo cuando lo necesitas.</p>
+<div class="grid3">
+<div class="func"><div class="ic">⚡</div><h3>Factura en segundos</h3><p>Elige el cliente de tus recientes, agrega artículos o impórtalos desde Excel y emite. El SRI la autoriza al momento.</p></div>
+<div class="func"><div class="ic">📄</div><h3>Todos los comprobantes</h3><p>Facturas, notas de crédito y débito, retenciones, guías de remisión y liquidaciones de compra.</p></div>
+<div class="func"><div class="ic">✉️</div><h3>Envío automático</h3><p>Tu cliente recibe el PDF y el XML por correo. Con tus redes y tu página web en el pie del PDF.</p></div>
+<div class="func"><div class="ic">📦</div><h3>Inventario y bodegas</h3><p>Existencias por bodega, ingresos, transferencias y kardex de cada producto.</p></div>
+<div class="func"><div class="ic">🧾</div><h3>Proformas y pedidos</h3><p>Cotiza, convierte en pedido y luego en factura sin volver a escribir nada.</p></div>
+<div class="func"><div class="ic">📊</div><h3>Reportes al día</h3><p>Ventas autorizadas, compras y alertas de lo que necesita tu atención, en tu Inicio.</p></div>
+</div></div></section>
+
+<section id="como" style="background:#fff"><div class="cont"><h2>Empieza en 3 pasos</h2><p class="lead">Sin instalaciones. Funciona en el navegador de tu celular o computadora.</p>
+<div class="pasos"><div class="paso"><b>1</b><h3 style="margin:4px 0">Crea tu cuenta</h3><p style="margin:0;color:var(--muted)">Registra tu empresa y conoce todo el sistema en modo demostración.</p></div>
+<div class="paso"><b>2</b><h3 style="margin:4px 0">Carga tu firma</h3><p style="margin:0;color:var(--muted)">Sube tu firma electrónica .p12. ¿No tienes? Te la gestionamos con el plan Anual + Firma.</p></div>
+<div class="paso"><b>3</b><h3 style="margin:4px 0">Factura</h3><p style="margin:0;color:var(--muted)">Emite tus comprobantes autorizados por el SRI y envíalos a tus clientes.</p></div></div></div></section>
+
+<section class="precios" id="precios"><div class="cont"><h2>Planes simples, sin sorpresas</h2><p class="lead">Prueba gratis 60 días. Después elige el plan que mejor te acomode.</p>
+<div class="planes">
+<div class="plan"><h3>Mensual</h3><div class="desc">Para empezar sin compromiso.</div><div class="precio">$10<small> /mes</small></div><div class="mas-iva">+ IVA</div>
+<ul><li>Facturación electrónica SRI</li><li>Todos los comprobantes electrónicos</li><li>Inventario, proformas y pedidos</li><li>Envío por correo y reportes</li><li>Soporte por WhatsApp</li></ul>
+<a class="btn" href="#" onclick="abrir('Mensual');return false">Elegir Mensual</a></div>
+<div class="plan dest"><span class="cinta">⭐ Más elegido · Ahorra $21</span><h3>Anual</h3><div class="desc">Paga una vez al año y ahorra frente al pago mensual.</div><div class="precio">$99<small> /año</small></div><div><span class="ahorro">Equivale a $8,25 al mes</span></div><div class="mas-iva">+ IVA · frente a $120 pagando mes a mes</div>
+<ul><li>Todo lo del plan Mensual</li><li>12 meses sin preocuparte por renovar</li><li>Precio congelado por un año</li><li>Soporte prioritario</li></ul>
+<a class="btn prim" href="#" onclick="abrir('Anual');return false">Elegir Anual</a></div>
+<div class="plan"><h3>Anual + Firma Electrónica</h3><div class="desc">Ideal si aún no tienes firma electrónica.</div><div class="precio">$120<small> /año</small></div><div class="mas-iva">+ IVA</div>
+<ul><li>Todo lo del plan Anual</li><li class="extra">Firma electrónica .p12 incluida</li><li>Gestión de la firma con vigencia de 1 año</li><li>Te ayudamos a cargarla en el sistema</li></ul>
+<a class="btn" href="#" onclick="abrir('Anual + Firma');return false">Elegir Anual + Firma</a></div>
+</div>
+<div class="nota-precios">💡 <b>Todos los precios están sujetos a IVA</b> (o según se indique al momento del pago). Los planes incluyen facturación electrónica bajo la normativa del <b>SRI de Ecuador</b> y están sujetos a un <b>cupo de uso justo</b> según la modalidad contratada.</div>
+</div></section>
+
+<section id="preguntas"><div class="cont"><h2>Preguntas frecuentes</h2><p class="lead">Si tienes otra duda, escríbenos por WhatsApp.</p>
+<div class="faq">
+<details open><summary>¿Necesito firma electrónica para probar?</summary><p>No. Puedes crear tu cuenta y conocer todo el sistema en modo demostración. Para emitir comprobantes reales necesitas tu firma electrónica (.p12); si no la tienes, el plan Anual + Firma la incluye.</p></details>
+<details><summary>¿Cuánto dura la prueba gratis?</summary><p>60 días. Antes de que termine te avisamos por el sistema y por correo para que elijas tu plan.</p></details>
+<details><summary>¿Los comprobantes son válidos ante el SRI?</summary><p>Sí. Se emiten bajo la normativa de comprobantes electrónicos del SRI de Ecuador y se envían a autorizar automáticamente.</p></details>
+<details><summary>¿Qué es el cupo de uso justo?</summary><p>Cada plan incluye un volumen de uso razonable para un pequeño negocio. Si tu volumen es mucho mayor, te contactamos para ofrecerte la modalidad adecuada.</p></details>
+<details><summary>¿Cómo pago?</summary><p>Por transferencia y, muy pronto, con tarjeta de crédito o débito desde el mismo sistema.</p></details>
+<details><summary>¿Puedo usarlo en mi celular?</summary><p>Sí. Está diseñado primero para el celular y también funciona en la computadora.</p></details>
+</div></div></section>
+
+<section class="final"><div class="cont"><h2>Empieza a facturar hoy</h2><p>60 días gratis. Sin tarjeta. Sin instalaciones.</p>
+<div class="ctas" style="justify-content:center"><a class="btn grande" href="#" onclick="abrir('Anual');return false">Probar gratis</a><a class="btn grande" style="background:transparent;color:#fff" href="#" onclick="t('Abre WhatsApp con un mensaje preparado');return false">💬 Escríbenos por WhatsApp</a></div></div></section>
+</main>
+<footer><div class="cont"><div><b style="color:#fff">Si Do It · Facturación electrónica</b><br>Ecuador · factura.sidoit.com</div><div><a href="/legales/terminos" target="_blank">Términos y condiciones</a><a href="/legales/privacidad" target="_blank">Privacidad</a><a href="#precios">Precios</a></div></div></footer>
+</div>
+<div class="barra-movil"><a class="btn" href="#precios">Ver precios</a><a class="btn prim" href="#" onclick="abrir('Anual');return false">Prueba gratis</a></div>
+<div class="fondo" id="fondo" onclick="if(event.target===this)cerrar()"><div class="ventana">
+<h2 style="font-size:22px;text-align:left;margin:0 0 4px">Empieza tu prueba gratis</h2><div style="color:var(--muted);font-size:14px">60 días gratis. Te contactamos por WhatsApp para crear tu cuenta.</div>
+<div class="campo"><label>Nombre</label><input id="fNom" placeholder="Tu nombre"></div>
+<div class="campo"><label>RUC o cédula</label><input id="fRuc" inputmode="numeric" maxlength="13" placeholder="0102030405001"></div>
+<div class="campo"><label>Celular (WhatsApp)</label><input id="fCel" inputmode="numeric" maxlength="10" placeholder="0991234567"></div>
+<div class="campo"><label>Plan de interés</label><select id="fPlan"><option>Mensual · $10/mes</option><option>Anual · $99/año</option><option>Anual + Firma · $120/año</option></select></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px"><input type="checkbox" id="fAcep" style="width:auto;margin-top:3px"> <span>Acepto los <a href="/legales/terminos" target="_blank">Términos y condiciones</a> y la <a href="/legales/privacidad" target="_blank">Política de privacidad</a></span></label>
+<div class="err" id="fErr"></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:1" onclick="cerrar()">Cancelar</button><button class="btn prim" style="flex:1" onclick="enviar()">Quiero mi prueba</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+function abrir(p){const s=document.getElementById('fPlan');s.selectedIndex=p==='Mensual'?0:p==='Anual'?1:2;document.getElementById('fErr').textContent='';document.getElementById('fondo').style.display='flex'}
+function cerrar(){document.getElementById('fondo').style.display='none'}
+function enviar(){const n=fNom.value.trim(),r=fRuc.value.replace(/\D/g,''),c=fCel.value.replace(/\D/g,'');let e='';
+ if(!n)e='Escriba su nombre';else if(r.length!==10&&r.length!==13)e='RUC (13 dígitos) o cédula (10 dígitos)';else if(!/^09\d{8}$/.test(c))e='Celular de 10 dígitos, ej. 0991234567';else if(!fAcep.checked)e='Debe aceptar los términos y la política de privacidad';
+ fErr.textContent=e;if(e)return;cerrar();t('✓ ¡Listo, '+n+'! Te escribiremos por WhatsApp para crear tu cuenta.')}
+function t(s){const x=document.getElementById('toast');x.textContent=s;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',3000)}
+</script></body></html>

@@ -2,10 +2,16 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
 // /api/cron: lo llama Vercel Cron; la ruta exige el secreto CRON_SECRET
-const PUBLICAS = ['/login', '/recuperar', '/api/salud', '/api/cron'];
+// /landing.html y /legales: página pública de la facturación electrónica (factura.sidoit.com) y sus documentos legales
+const PUBLICAS = ['/login', '/recuperar', '/api/salud', '/api/cron', '/landing.html', '/legales'];
+const HOST_LANDING = /^factura\./i;
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // factura.sidoit.com muestra la página pública; «Ingresar» lleva a fc.sidoit.com
+  if (HOST_LANDING.test(req.headers.get('host') ?? '') && pathname === '/') {
+    const url = req.nextUrl.clone(); url.pathname = '/landing.html'; return NextResponse.rewrite(url);
+  }
   if (PUBLICAS.some((p) => pathname === p || pathname.startsWith(p + '/'))) return NextResponse.next();
   const token = req.cookies.get('fe_sesion')?.value;
   let valido = false;

@@ -70,7 +70,7 @@ export default async function AdminEmisor({ params }: { params: Promise<{ id: st
 
 /** Comprobantes autorizados por tipo: este mes y en total (con valor cuando el tipo lo tiene) */
 async function ComprobantesEmisor({ id, demo }: { id: number; demo: boolean }) {
-  const filas = await sql<{ tipo: string; mes: number; valor_mes: string | null; total: number; valor_total: string | null }[]>`
+  const filas = await sql<{ tipo: string; mes: number; valor_mes: string | null; total: number; valor_total: string | null; desde: string | null; desde_orden: Date | null }[]>`
     with t as (
       select 'Facturas' tipo, 1 o, fecha_emision f, total v from factura where id_emisor = ${id} and estado = 6
       union all select 'Notas de crédito', 2, fecha_emision, total from nota_credito where id_emisor = ${id} and estado = 6
@@ -81,7 +81,7 @@ async function ComprobantesEmisor({ id, demo }: { id: number; demo: boolean }) {
     )
     select tipo, count(*) filter (where f >= date_trunc('month', now() at time zone 'America/Guayaquil'))::int mes,
       sum(v) filter (where f >= date_trunc('month', now() at time zone 'America/Guayaquil'))::text valor_mes,
-      count(*)::int total, sum(v)::text valor_total
+      count(*)::int total, sum(v)::text valor_total, to_char(min(f), 'DD/MM/YYYY') desde, min(f) desde_orden
     from t group by tipo, o order by o`;
   const nombres = ['Facturas', 'Notas de crédito', 'Notas de débito', 'Retenciones', 'Guías de remisión', 'Liquidaciones de compra'];
   const por = new Map(filas.map((f) => [f.tipo, f]));
@@ -90,6 +90,18 @@ async function ComprobantesEmisor({ id, demo }: { id: number; demo: boolean }) {
   return (
     <div className="card">
       <h2>🧾 Comprobantes autorizados</h2>
+      {filas.length > 0 && (() => {
+        const total = filas.reduce((a, f) => a + f.total, 0);
+        const valor = filas.reduce((a, f) => a + Number(f.valor_total ?? 0), 0);
+        const primero = [...filas].filter((f) => f.desde_orden).sort((a, b) => +a.desde_orden! - +b.desde_orden!)[0];
+        return (
+          <div className="total-historico">
+            <div><span className="muted chico">Total en toda la historia</span><b>{total.toLocaleString('es-EC')} comprobantes</b></div>
+            <div><span className="muted chico">Valor total</span><b>${money(valor)}</b></div>
+            <div><span className="muted chico">Desde</span><b>{primero?.desde ?? '—'}</b></div>
+          </div>
+        );
+      })()}
       {demo && <div className="aviso-demo" style={{ padding: 10 }}>🧪 Sin firma electrónica: esta empresa está en <b>modo demostración</b> (con topes de registros y sin envío de correos).</div>}
       <div className="tabla-wrap"><table className="tabla">
         <thead><tr><th>Tipo</th><th className="num">Este mes</th><th className="num">Valor mes</th><th className="num">Total</th><th className="num">Valor total</th></tr></thead>
@@ -97,9 +109,12 @@ async function ComprobantesEmisor({ id, demo }: { id: number; demo: boolean }) {
           const f = por.get(n);
           return <tr key={n}><td>{n}</td><td className="num">{f?.mes ?? 0}</td><td className="num">{f?.mes ? m(f.valor_mes) : '—'}</td><td className="num">{(f?.total ?? 0).toLocaleString('es-EC')}</td><td className="num">{m(f?.valor_total)}</td></tr>;
         })}</tbody>
-        <tfoot><tr><td><b>Total</b></td><td className="num"><b>{filas.reduce((a, f) => a + f.mes, 0)}</b></td><td></td><td className="num"><b>{filas.reduce((a, f) => a + f.total, 0).toLocaleString('es-EC')}</b></td><td></td></tr></tfoot>
+        <tfoot><tr><td><b>Total</b></td><td className="num"><b>{filas.reduce((a, f) => a + f.mes, 0)}</b></td>
+          <td className="num"><b>${money(filas.reduce((a, f) => a + Number(f.valor_mes ?? 0), 0))}</b></td>
+          <td className="num"><b>{filas.reduce((a, f) => a + f.total, 0).toLocaleString('es-EC')}</b></td>
+          <td className="num"><b>${money(filas.reduce((a, f) => a + Number(f.valor_total ?? 0), 0))}</b></td></tr></tfoot>
       </table></div>
-      <div className="muted chico" style={{ marginTop: 6 }}>«Este mes»: {mesTxt} (del 1 a hoy). Solo comprobantes autorizados por el SRI.</div>
+      <div className="muted chico" style={{ marginTop: 6 }}>«Este mes»: {mesTxt} (del 1 a hoy). Solo comprobantes autorizados por el SRI. El valor total suma los valores de cada tipo (las notas de crédito no se restan).</div>
     </div>
   );
 }
