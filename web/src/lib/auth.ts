@@ -30,8 +30,10 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
            (extract(epoch from ((h.fecha_hasta::date + ${gracia}::int + 1)::timestamp at time zone 'America/Guayaquil')) * 1000)::bigint::text vence
     from usuario u
     left join emisor_habilitacion h on h.id_emisor = u.id_emisor
-    where u.nombre_usuario = ${usuario}
-    order by u.id
+    -- El usuario no distingue mayúsculas («victoria» = «Victoria»); ya no puede haber dos iguales sin contar mayúsculas.
+    -- Si hubiera uno eliminado con el mismo nombre, se toma primero el que no está eliminado.
+    where lower(u.nombre_usuario) = lower(${usuario})
+    order by (u.estado = 3), u.id
     limit 1`;
   const u = filas[0];
   if (!u || u.clave.toUpperCase() !== cifrarClave(clave)) {
