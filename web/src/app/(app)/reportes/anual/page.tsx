@@ -54,8 +54,8 @@ export default async function Anual({ searchParams }: { searchParams: SP }) {
               {actual.map((m, i) => (
                 <tr key={i}>
                   <td><Link href={`/reportes/resumen?mes=${anio}-${String(i + 1).padStart(2, '0')}&comp=anio`}>{MESES[i].charAt(0).toUpperCase() + MESES[i].slice(1)}</Link></td>
-                  <td className="num">{$(m.neto)}</td><td className="num">{$(prev[i].neto)}</td>
-                  <td className="num">{m.neto || prev[i].neto ? <Var a={m.neto} b={prev[i].neto} /> : <span className="muted">—</span>}</td>
+                  <td className="num">{i < hastaMes ? $(m.neto) : <span className="muted">—</span>}</td><td className="num">{$(prev[i].neto)}</td>
+                  <td className="num">{i < hastaMes && (m.neto || prev[i].neto) ? <Var a={m.neto} b={prev[i].neto} /> : <span className="muted">—</span>}</td>
                 </tr>
               ))}
               <tr className="rep-total">
