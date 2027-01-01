@@ -32,6 +32,11 @@ export async function guardarUsuario(_p: EstadoForm, form: FormData): Promise<Es
   const clave = String(form.get('clave') ?? '');
   if (!previo && !/^\S{3,15}$/.test(d.nombre_usuario)) return { mensaje: 'Usuario: de 3 a 15 caracteres, sin espacios' };
   if (!d.nombre || !d.apellido) return { mensaje: 'Ingrese nombre y apellido' };
+  if (previo && d.estado === 3 && previo.estado !== 3) {
+    const { motivoParaNoEliminar } = await import('@/lib/historialUsuario');
+    const m = await motivoParaNoEliminar(id!, s.uid);
+    if (m) return { mensaje: `No se puede poner como Eliminado: ${m}` };
+  }
   if (!emailValido(d.correo)) return { mensaje: 'Correo no válido' };
   const largos: [string, string, number][] = [
     ['Nombre', d.nombre, 50], ['Apellido', d.apellido, 50], ['Correo', d.correo, 50], ['Teléfono', d.numero_telefono, 15],
@@ -68,6 +73,9 @@ export async function eliminarUsuario(form: FormData) {
   const s = await requerirAdminSistema();
   const id = Number(form.get('id'));
   if (id === s.uid) redirect(`/admin/usuarios/${id}?error=propio`);
+  // Solo se eliminan usuarios sin registros (los que tienen comprobantes se ponen Inactivos)
+  const { motivoParaNoEliminar } = await import('@/lib/historialUsuario');
+  if (await motivoParaNoEliminar(id, s.uid)) redirect(`/admin/usuarios/${id}?error=registros`);
   const [antes] = await sql<{ estado: number }[]>`select estado from usuario where id = ${id}`;
   await sql`update usuario set estado = 3, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${id}`;
   if (antes && antes.estado !== 3) {

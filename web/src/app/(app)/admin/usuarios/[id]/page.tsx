@@ -9,7 +9,7 @@ import { opcionesUsuario } from '../datos';
 import { eliminarUsuario } from '../actions';
 import { BotonBorrar } from '../../_comun/BotonBorrar';
 import { BorrarDefinitivo } from '../BorrarDefinitivo';
-import { motivosParaNoBorrar } from '@/lib/historialUsuario';
+import { motivosParaNoBorrar, motivoParaNoEliminar } from '@/lib/historialUsuario';
 import { ContactoCard } from '@/components/ContactoEmpresa';
 import type { ContactoEmpresa } from '@/lib/contactoEmpresa';
 
@@ -24,6 +24,7 @@ export default async function EditarUsuario({ params, searchParams }: { params: 
   if (!u) notFound();
   const op = await opcionesUsuario();
   const motivos = await motivosParaNoBorrar(id, s.uid);
+  const noEliminar = await motivoParaNoEliminar(id, s.uid);
   const historial = await sql<{ id: number; campo: string; antes: string | null; despues: string | null; motivo: string | null; por: string; avisado: boolean; fecha: Date }[]>`
     select id, campo, antes, despues, motivo, por, avisado, fecha from usuario_historial where id_usuario = ${id} order by fecha desc, id desc limit 100`;
   const [emp] = u.id_emisor ? await sql<{ empresa: string; contacto: ContactoEmpresa | null }[]>`
@@ -33,6 +34,7 @@ export default async function EditarUsuario({ params, searchParams }: { params: 
       <Cabecera titulo={u.nombre_usuario} sub={`${u.nombre} ${u.apellido}`}><Link className="btn" href="/admin/usuarios">Volver</Link></Cabecera>
       {p.guardado && <Alerta tipo="ok">Usuario guardado.</Alerta>}
       {p.error === 'propio' && <Alerta tipo="error">No puede eliminar su propio usuario.</Alerta>}
+      {p.error === 'registros' && <Alerta tipo="error">No se puede eliminar: su empresa tiene comprobantes y registros. Póngalo en estado Inactivo.</Alerta>}
       <FormUsuario u={u} {...op} />
       {emp && <ContactoCard c={emp.contacto} titulo={`📇 Contacto de la empresa · ${emp.empresa}`} />}
       <div className="card historial-usuario">
@@ -50,8 +52,10 @@ export default async function EditarUsuario({ params, searchParams }: { params: 
         ))}
       </div>
 <div className="acciones-borrar">
+        {noEliminar ? <div className="muted borrar-def-no">🔒 No se puede eliminar: {noEliminar}</div> : (
               <form action={eliminarUsuario}><input type="hidden" name="id" value={id} /><BotonBorrar texto="Eliminar usuario" pregunta="¿Dar de baja este usuario? No podrá ingresar." /></form>
-        <BorrarDefinitivo id={id} usuario={u.nombre_usuario} motivos={motivos} />
+        )}
+        {!noEliminar && <BorrarDefinitivo id={id} usuario={u.nombre_usuario} motivos={motivos} />}
       </div>
     </>
   );
