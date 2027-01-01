@@ -37,6 +37,18 @@ export async function comprobantesEnRevision(emisorId: number): Promise<Comproba
   return filas.map((f) => ({ ...f, nombre: manejador(f.tipo).nombre, ruta: manejador(f.tipo).ruta }));
 }
 
+export type LineaRevision = { id_factura: number; id_producto: number; codigo: string; nombre: string; cantidad: number; iva: string; iva_pct: number; no_vigente: boolean };
+
+/** Artículos de las facturas en revisión con el IVA que tiene HOY cada artículo (el que se usaría al copiarla como de hoy) */
+export async function lineasDeFacturas(ids: number[]): Promise<LineaRevision[]> {
+  if (!ids.length) return [];
+  return sql<LineaRevision[]>`
+    select d.id_factura, p.id id_producto, p.codigo, p.nombre, d.cantidad::float cantidad, iva.descripcion iva, iva.porcentaje::float iva_pct,
+      p.codigo_iva in ${sql(IVA_ANTIGUOS)} no_vigente
+    from detalle_factura d join producto p on p.id = d.id_producto join porcentaje_impuesto_producto iva on iva.id = p.codigo_iva
+    where d.id_factura in ${sql(ids)} order by d.id_factura, d.id`;
+}
+
 export type ProductoRevision = { id: number; codigo: string; nombre: string; precio: number; tipo: number; motivos: string[] };
 
 /** Productos (tipo 1) y servicios (tipo 2) con algo que corregir */

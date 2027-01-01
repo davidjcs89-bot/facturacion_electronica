@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requerirEmisor } from '@/lib/auth';
 import { Cabecera, Vacio } from '@/components/ui';
 import { money } from '@/lib/formato';
-import { comprobantesEnRevision, productosEnRevision } from '@/lib/revision';
+import { comprobantesEnRevision, productosEnRevision, lineasDeFacturas } from '@/lib/revision';
 import { CorregirIva } from './Acciones';
 import { RevisionGranel } from './Granel';
 import type { SP } from '@/lib/params';
@@ -17,6 +17,7 @@ export default async function Revision({ searchParams }: { searchParams: SP }) {
   const s = await requerirEmisor();
   const t = String((await searchParams).t ?? 'comprobantes');
   const [docs, prods] = await Promise.all([comprobantesEnRevision(s.emisorId), productosEnRevision(s.emisorId)]);
+  const lineas = t === 'comprobantes' ? await lineasDeFacturas(docs.filter((d) => d.tipo === 1).map((d) => d.id)) : [];
   const productos = prods.filter((p) => p.tipo !== 2);
   const servicios = prods.filter((p) => p.tipo === 2);
   const tabs = [
@@ -44,6 +45,7 @@ export default async function Revision({ searchParams }: { searchParams: SP }) {
             <RevisionGranel docs={docs.map((d) => ({
               tipo: d.tipo, id: d.id, nombre: d.nombre, ruta: d.ruta, numero: d.numero, fecha: new Date(d.fecha).toISOString(), estado: d.estado,
               borrador: !d.clave || d.clave.length !== 49, cliente: d.cliente, total: d.total == null ? null : Number(d.total), mensaje: d.mensaje,
+              lineas: d.tipo === 1 ? lineas.filter((l) => l.id_factura === d.id).map((l) => ({ codigo: l.codigo, nombre: l.nombre, cantidad: l.cantidad, iva: l.iva, noVigente: l.no_vigente })) : [],
             }))} />
           </>
         )
