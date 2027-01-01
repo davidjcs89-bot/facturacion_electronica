@@ -77,7 +77,7 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
       <div className="card sin-padding">
         <div className="tabla-wrap">
           <table className="tabla tarjetas">
-            <thead><tr><th className="n-fila">#</th><th>Código</th><th>Descripción</th><th className="num">Cant.</th><th className="num">P. unitario</th><th className="num">Desc.</th><th className="num">Subtotal</th><th className="num">IVA</th><th className="num">Total</th></tr></thead>
+            <thead><tr><th className="n-fila">#</th><th>Código</th><th>Descripción</th><th className="num">Cant.</th><th className="num">P. unitario</th><th className="num">Desc.</th><th className="num">Subtotal</th><th>% IVA</th><th className="num">IVA</th><th className="num">Total</th></tr></thead>
             <tbody>
               {detalles.map((d, i) => (
                 <tr key={d.id}>
@@ -88,6 +88,7 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
                   <td className="num" data-r="sub2" data-x=" × $">{money3(d.precio_unitario)}</td>
                   <td className="num" data-r={Number(d.descuento) ? 'sub2' : 'ocultar'} data-x=" · desc. $">{money(d.descuento)}</td>
                   <td className="num" data-r="ocultar">{money(d.sub_total)}</td>
+                  <td className="nowrap" data-r="extra"><PorcentajeIva base={Number(d.sub_total) + Number(d.valor_ice ?? 0)} iva={Number(d.valor_iva)} pctProducto={Number(d.iva_pct)} autorizada={autorizada} /></td>
                   <td className="num" data-r="ocultar">{money(d.valor_iva)}</td>
                   <td className="num" data-r="monto">{money(d.total)}</td>
                 </tr>
@@ -115,4 +116,11 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
       </div>
     </>
   );
+}
+
+/** % de IVA que se aplicó en la línea (valor IVA ÷ base). En una factura sin autorizar, 12 % y 14 % se marcan como no vigentes. */
+function PorcentajeIva({ base, iva, pctProducto, autorizada }: { base: number; iva: number; pctProducto: number; autorizada: boolean }) {
+  const pct = base > 0 ? Math.round((iva / base) * 100) : pctProducto;
+  const noVigente = !autorizada && (pct === 12 || pct === 14);
+  return <span className={`iva-etq${noVigente ? ' mal' : ''}`}>IVA {pct} %{noVigente ? ' · no vigente' : ''}</span>;
 }
