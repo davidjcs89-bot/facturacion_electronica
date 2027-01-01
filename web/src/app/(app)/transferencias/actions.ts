@@ -47,6 +47,7 @@ export async function finalizarTransferencia(_p: EstadoForm, form: FormData): Pr
   try {
     const s = await requerirEmisor();
     const id = Number(form.get('id'));
+    const negativos: string[] = [];
     await sql.begin(async (tx) => {
       const [t] = await tx<{ id_bodega_desde: number; id_bodega_hasta: number; estado: number }[]>`
         select id_bodega_desde, id_bodega_hasta, estado from transferencia_inventario where id = ${id} and id_emisor = ${s.emisorId} for update`;
@@ -54,16 +55,17 @@ export async function finalizarTransferencia(_p: EstadoForm, form: FormData): Pr
       if (t.estado !== TRANSF.PENDIENTE) throw new Error('La transferencia no está pendiente');
       const det = await tx<{ id_producto: number; cantidad: number; codigo: string }[]>`
         select d.id_producto, d.cantidad, p.codigo from detalle_transferencia_inventario d join producto p on p.id = d.id_producto where d.id_transferencia = ${id}`;
+      // Se registra siempre, aunque la bodega de origen quede en negativo: luego se ve y corrige en Revisión del inventario
       for (const d of det) {
         const disp = await stockDe(tx, d.id_producto, t.id_bodega_desde);
-        if (disp < d.cantidad) throw new Error(`Stock insuficiente en la bodega de origen para ${d.codigo} (disponible ${disp})`);
+        if (disp < d.cantidad) negativos.push(d.codigo);
         await moverStock(tx, d.id_producto, t.id_bodega_desde, -d.cantidad);
         await moverStock(tx, d.id_producto, t.id_bodega_hasta, d.cantidad);
       }
       await tx`update transferencia_inventario set estado = ${TRANSF.FINALIZADO}, fecha_finalizacion = now() at time zone 'America/Guayaquil' where id = ${id}`;
     });
     revalidatePath(`/transferencias/${id}`);
-    return { ok: true, mensaje: 'Transferencia finalizada: stock movido' };
+    return { ok: true, mensaje: `Transferencia finalizada: stock movido.${negativos.length ? ` Quedó en negativo en la bodega de origen: ${negativos.join(', ')}.` : ''}` };
   } catch (e) {
     return { mensaje: (e as Error).message };
   }
@@ -73,6 +75,7 @@ export async function anularTransferencia(_p: EstadoForm, form: FormData): Promi
   try {
     const s = await requerirEmisor();
     const id = Number(form.get('id'));
+    const negativos: string[] = [];
     await sql.begin(async (tx) => {
       const [t] = await tx<{ id_bodega_desde: number; id_bodega_hasta: number; estado: number }[]>`
         select id_bodega_desde, id_bodega_hasta, estado from transferencia_inventario where id = ${id} and id_emisor = ${s.emisorId} for update`;
@@ -83,7 +86,7 @@ export async function anularTransferencia(_p: EstadoForm, form: FormData): Promi
           select d.id_producto, d.cantidad, p.codigo from detalle_transferencia_inventario d join producto p on p.id = d.id_producto where d.id_transferencia = ${id}`;
         for (const d of det) {
           const disp = await stockDe(tx, d.id_producto, t.id_bodega_hasta);
-          if (disp < d.cantidad) throw new Error(`No hay stock suficiente en la bodega destino para revertir ${d.codigo}`);
+          if (disp < d.cantidad) negativos.push(d.codigo);
           await moverStock(tx, d.id_producto, t.id_bodega_hasta, -d.cantidad);
           await moverStock(tx, d.id_producto, t.id_bodega_desde, d.cantidad);
         }
@@ -91,7 +94,7 @@ export async function anularTransferencia(_p: EstadoForm, form: FormData): Promi
       await tx`update transferencia_inventario set estado = ${TRANSF.ANULADO} where id = ${id}`;
     });
     revalidatePath(`/transferencias/${id}`);
-    return { ok: true, mensaje: 'Transferencia anulada' };
+    return { ok: true, mensaje: `Transferencia anulada.${negativos.length ? ` Quedó en negativo en la bodega destino: ${negativos.join(', ')}.` : ''}` };
   } catch (e) {
     return { mensaje: (e as Error).message };
   }
