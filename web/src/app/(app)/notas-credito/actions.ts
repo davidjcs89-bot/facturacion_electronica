@@ -84,6 +84,7 @@ export async function actualizarCabecera(_p: Estado, form: FormData): Promise<Es
     if (!okPunto) return { mensaje: 'Punto de emisión no válido' };
     await sql`
       update nota_credito set id_punto_emision = ${punto}, fecha_emision = ${fecha}::timestamp, motivo = ${motivo.slice(0, 200)},
+        devolver_stock = ${form.get('devolver_stock') === 'on'},
         fecha_modificacion = now() at time zone 'America/Guayaquil'
       where id = ${id}`;
     refrescar(id);

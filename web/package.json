@@ -21,6 +21,7 @@
     "postgres": "^3.4.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "fflate": "^0.8.4",
     "read-excel-file": "^9.3.33",
     "server-only": "^0.0.1"
   },

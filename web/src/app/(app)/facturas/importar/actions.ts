@@ -7,6 +7,7 @@ import { calcularLinea } from '@/lib/comprobantes/calculos';
 import { recalcularFactura } from '@/lib/comprobantes/factura';
 import { ESTADO, ID_CONSUMIDOR_FINAL, MONTO_MAXIMO_CONSUMIDOR_FINAL } from '@/lib/constantes';
 import { IVA_VIGENTE } from '@/lib/revision';
+import { descontarArticulo } from '@/app/(app)/bodegas/_comun/stock';
 
 /** Una fila del Excel ya revisada. idProducto: el artículo que ya existe con ese código (o null) */
 export type FilaExcel = { fila: number; codigo: string; descripcion: string; cantidad: number; precio: number; idProducto: number | null; error?: string };
@@ -130,8 +131,8 @@ export async function importarArticulos(idFactura: number, filasEnviadas: FilaEx
           where p.id = ${idProd}`;
         const l = calcularLinea(x.precio, x.cantidad, 0, { ivaPct: Number(imp.iva), icePct: Number(imp.ice), irbpnrPct: Number(imp.irbpnr) }, true);
         await tx`insert into detalle_factura ${tx({ id_factura: idFactura, id_producto: idProd, ...l, adicional, codigo_linea: codigoLinea })}`;
-        await tx`update productos_x_bodega set stock = stock - ${x.cantidad}
-          where id_producto = ${idProd} and id_bodega = (select id_bodega from puntos_emisior where id = ${f.id_punto_emison})`;
+        const [pb] = await tx<{ id_bodega: number | null }[]>`select id_bodega from puntos_emisior where id = ${f.id_punto_emison}`;
+        await descontarArticulo(tx, idProd, pb?.id_bodega, x.cantidad);
       }
       return filas.length;
     });
