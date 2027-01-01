@@ -8,6 +8,7 @@ import { calcularLinea } from '@/lib/comprobantes/calculos';
 import { recalcularFactura } from '@/lib/comprobantes/factura';
 import { emitir } from '@/lib/comprobantes/procesar';
 import { ESTADO, ID_CONSUMIDOR_FINAL, MONTO_MAXIMO_CONSUMIDOR_FINAL } from '@/lib/constantes';
+import { descontarArticulo } from '@/app/(app)/bodegas/_comun/stock';
 
 export type Estado = { ok?: boolean; mensaje?: string };
 
@@ -25,11 +26,11 @@ function refrescar(id: number) {
   revalidatePath(`/facturas/${id}/editar`);
 }
 
+/** Resta (delta > 0) o devuelve (delta < 0) stock del artículo en la bodega del punto; crea el registro si no existía */
 async function ajustarStock(idProducto: number, idPunto: number, delta: number) {
   if (!delta) return;
-  await sql`
-    update productos_x_bodega set stock = stock - ${delta}
-    where id_producto = ${idProducto} and id_bodega = (select id_bodega from puntos_emisior where id = ${idPunto})`;
+  const [pb] = await sql<{ id_bodega: number | null }[]>`select id_bodega from puntos_emisior where id = ${idPunto}`;
+  await descontarArticulo(sql, idProducto, pb?.id_bodega, delta);
 }
 
 export async function crearFactura(_p: Estado, form: FormData): Promise<Estado> {

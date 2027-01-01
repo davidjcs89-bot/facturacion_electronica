@@ -11,6 +11,7 @@ import { validarIdentificacion, emailValido, provinciaDeIdentificacion } from '@
 import { hoyEcuadorISO } from '@/lib/formato';
 import { interpretarDictado, type BorradorVoz } from '@/lib/voz/interpretar';
 import { vozHabilitada } from '@/lib/voz/habilitada';
+import { descontarArticulo } from '@/app/(app)/bodegas/_comun/stock';
 
 export type Resumen = {
   lineas: { producto_id: number; nombre: string; codigo: string; cantidad: number; precio: number; total: number }[];
@@ -135,8 +136,8 @@ export async function crearDesdeVoz(b: BorradorVoz, idPunto: number, modo: 'emit
         const imp = { ivaPct: p.iva, icePct: p.ice, irbpnrPct: p.irbpnr };
         const c = l.precio_con_iva != null ? calcularLinea(l.precio_con_iva, l.cantidad, l.descuento_pct, imp, true) : calcularLinea(p.precio, l.cantidad, l.descuento_pct, imp, false);
         await tx`insert into detalle_factura ${tx({ id_factura: f.id, id_producto: p.id, ...c, adicional: null })}`;
-        await tx`update productos_x_bodega set stock = stock - ${l.cantidad}
-          where id_producto = ${p.id} and id_bodega = (select id_bodega from puntos_emisior where id = ${idPunto})`;
+        const [pb] = await tx<{ id_bodega: number | null }[]>`select id_bodega from puntos_emisior where id = ${idPunto}`;
+        await descontarArticulo(tx, p.id, pb?.id_bodega, l.cantidad);
       }
       return f.id;
     });

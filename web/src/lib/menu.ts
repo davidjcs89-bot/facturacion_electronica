@@ -43,6 +43,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/ingresos-bodega', texto: 'Ingreso de existencias' },
       { href: '/existencias', texto: 'Consulta de existencias' },
       { href: '/transferencias', texto: 'Transferencias' },
+      { href: '/inventario-revision', texto: 'Revisión del inventario' },
     ],
   },
   {

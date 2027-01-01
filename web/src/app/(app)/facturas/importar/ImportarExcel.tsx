@@ -57,9 +57,9 @@ export function ImportarExcel({ idFactura }: { idFactura: number }) {
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) { setArchivo(f.name); setResultado(null); e.target.form?.requestSubmit(); } }} />
               </label>
               {!archivo && (
-                <div className="muted chico" style={{ width: '100%' }}>
-                  Columnas: Codigo · Descripcion · Cantidad · Precio + IVA ·{' '}
-                  <a href="/plantilla-articulos.xlsx" download>Descargar plantilla</a>
+                <div className="muted chico" style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
+                  <span>Columnas: Codigo · Descripcion · Cantidad · Precio + IVA</span>
+                  <a className="btn chico" href="/plantilla-articulos.xlsx" download>⬇ Descargar plantilla con ejemplo</a>
                 </div>
               )}
             </form>

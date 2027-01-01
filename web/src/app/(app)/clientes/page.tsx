@@ -5,6 +5,7 @@ import { leerParams, paginaDe, type SP } from '@/lib/params';
 import { tiposCliente } from '@/lib/catalogos';
 import { Cabecera, Paginacion, Vacio } from '@/components/ui';
 import { ID_CONSUMIDOR_FINAL } from '@/lib/constantes';
+import { ImportarContactos } from '../importar/Importador';
 
 const POR_PAGINA = 50;
 
@@ -30,6 +31,7 @@ export default async function Clientes({ searchParams }: { searchParams: SP }) {
     <>
       <Cabecera titulo="Contactos" sub="Clientes, proveedores, sujetos de retención y destinatarios">
         <Link href="/clientes/nuevo" className="btn primario">+ Nuevo</Link>
+        <ImportarContactos />
       </Cabecera>
       <form className="filtros plegable fija">
         <div className="campo busqueda"><label>Buscar</label><input name="q" type="search" defaultValue={q} placeholder="Nombre, identificación, código o celular" /></div>

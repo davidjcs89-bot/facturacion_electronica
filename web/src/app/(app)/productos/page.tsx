@@ -4,6 +4,8 @@ import { sql } from '@/lib/db';
 import { leerParams, paginaDe, type SP } from '@/lib/params';
 import { Cabecera, Paginacion, Vacio } from '@/components/ui';
 import { money } from '@/lib/formato';
+import { bodegas as listaBodegas } from '@/lib/catalogos';
+import { ImportarArticulos } from '../importar/Importador';
 
 const POR_PAGINA = 50;
 
@@ -30,6 +32,7 @@ export default async function Productos({ searchParams }: { searchParams: SP }) 
     <>
       <Cabecera titulo="Artículos y servicios" sub="Lo que se factura: artículos (bienes) y servicios">
         <Link href="/productos/nuevo" className="btn primario">+ Nuevo</Link>
+        <ImportarArticulos bodegas={(await listaBodegas(s.emisorId)).filter((b) => b.activa).map((b) => ({ id: b.id, nombre: b.nombre }))} />
       </Cabecera>
       <form className="filtros">
         <div className="campo busqueda"><label>Buscar</label><input name="q" defaultValue={q} placeholder="Código, código auxiliar o nombre" /></div>

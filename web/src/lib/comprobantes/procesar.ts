@@ -8,7 +8,7 @@ import { generarRide } from '../sri/ride';
 import { descifrar } from '../cifrado';
 import { enviarCorreoEmisor, registrarLog } from '../correo';
 import { xmlAutorizado } from './xmlGuardado';
-import { ESTADO } from '../constantes';
+import { ESTADO, TIPO_DOC } from '../constantes';
 import { money } from '../formato';
 
 /** Agrega al RIDE la configuracion de impresion del emisor (linea de firma y mensaje al pie) */
@@ -165,6 +165,11 @@ async function cambiarEstado(tipoDoc: number, id: number, estado: number, fechaA
       fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${id}`;
   } else {
     await sql`update ${sql(m.tabla)} set estado = ${estado}, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${id}`;
+  }
+  // Nota de crédito de devolución: al autorizarse, los artículos vuelven a la bodega (si falla, no afecta la autorización)
+  if (estado === ESTADO.AUTORIZADO && tipoDoc === TIPO_DOC.NOTA_CREDITO) {
+    const { devolverStockNotaCredito } = await import('@/lib/inventario/devolucion');
+    await devolverStockNotaCredito(id).catch((e) => console.error('devolver stock NC', id, e));
   }
 }
 

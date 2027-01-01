@@ -14,7 +14,7 @@ import { CabeceraNC, LineasNC, AdicionalesNC, BotonesNC } from './Editor';
 export default async function EditarNotaCredito({ params }: { params: Promise<{ id: string }> }) {
   const s = await requerirEmisor();
   const id = Number((await params).id) || 0;
-  const [ok] = await sql<{ estado: number }[]>`select estado from nota_credito where id = ${id} and id_emisor = ${s.emisorId}`;
+  const [ok] = await sql<{ estado: number; devolver_stock: boolean }[]>`select estado, devolver_stock from nota_credito where id = ${id} and id_emisor = ${s.emisorId}`;
   if (!ok) notFound();
   if (ok.estado !== ESTADO.PENDIENTE && ok.estado !== ESTADO.PAGADO) redirect(`/notas-credito/${id}`);
   const { n, detalles, adicionales } = await cargarNotaCredito(id);
@@ -32,7 +32,7 @@ export default async function EditarNotaCredito({ params }: { params: Promise<{ 
       {!perm.permitido && <Alerta tipo="aviso">{perm.motivo}</Alerta>}
       {Number(n.total) - saldo > 0.009 && <Alerta tipo="error">El total de la nota (${money(n.total)}) supera el saldo de la factura (${money(saldo)}).</Alerta>}
       <CabeceraNC id={id} puntos={puntos.map((p) => ({ id: p.id, texto: textoPunto(p) }))}
-        valores={{ id_punto_emision: n.id_punto_emision, fecha: fechaInput(n.fecha_emision), motivo: n.motivo === '.' ? '' : n.motivo }} />
+        valores={{ id_punto_emision: n.id_punto_emision, fecha: fechaInput(n.fecha_emision), motivo: n.motivo === '.' ? '' : n.motivo, devolver: ok.devolver_stock }} />
       <LineasNC id={id}
         lineas={detalles.map((d) => ({ id: d.id, id_producto: d.id_producto, codigo: d.codigo, nombre: d.nombre, cantidad: Number(d.cantidad), precio: money3(d.precio), descuento: money(d.descuento), subtotal: money(d.subtotal), iva: money(d.valor_iva), total: money(d.total) }))}
         origen={origen.map((o) => ({ id: o.id, id_producto: o.id_producto, texto: `${o.codigo} · ${o.nombre.trim().toUpperCase() === 'REFERENCIA' && o.adicional ? o.adicional : o.nombre}`, disponible: Number(o.cantidad) - Number(o.acreditado) }))} />

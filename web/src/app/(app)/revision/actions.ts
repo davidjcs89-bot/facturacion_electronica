@@ -10,6 +10,7 @@ import { recalcularFactura } from '@/lib/comprobantes/factura';
 import { ESTADO } from '@/lib/constantes';
 import { hoyEcuadorISO } from '@/lib/formato';
 import { ESTADOS_PROBLEMA, IVA_ANTIGUOS, IVA_VIGENTE } from '@/lib/revision';
+import { descontarArticulo } from '@/app/(app)/bodegas/_comun/stock';
 
 export type Resultado = { ok?: boolean; mensaje?: string };
 
@@ -95,8 +96,8 @@ export async function copiarComoNueva(form: FormData) {
     for (const l of lineas) {
       const c = calcularLinea(l.precio, l.cantidad, l.desc, { ivaPct: l.iva, icePct: l.ice, irbpnrPct: l.irbpnr }, false);
       await tx`insert into detalle_factura ${tx({ id_factura: n.id, id_producto: l.id_producto, ...c, adicional: l.adicional })}`;
-      await tx`update productos_x_bodega set stock = stock - ${l.cantidad}
-        where id_producto = ${l.id_producto} and id_bodega = (select id_bodega from puntos_emisior where id = ${f.id_punto_emison})`;
+      const [pb] = await tx<{ id_bodega: number | null }[]>`select id_bodega from puntos_emisior where id = ${f.id_punto_emison}`;
+      await descontarArticulo(tx, l.id_producto, pb?.id_bodega, l.cantidad);
     }
     return n.id;
   });

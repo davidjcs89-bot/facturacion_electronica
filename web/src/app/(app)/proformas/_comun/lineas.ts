@@ -3,6 +3,7 @@ import { sql } from '@/lib/db';
 import { calcularLinea, NO_OBJETO_IVA, EXENTO_IVA } from '@/lib/comprobantes/calculos';
 import { recalcularFactura } from '@/lib/comprobantes/factura';
 import { ESTADO } from '@/lib/constantes';
+import { descontarArticulo } from '@/app/(app)/bodegas/_comun/stock';
 
 /** Configuracion de un documento comercial con lineas (proforma o pedido) */
 export type DocLineas = {
@@ -141,7 +142,7 @@ export async function convertirAFactura(c: DocLineas, docId: number, emisorId: n
         insert into detalle_factura (id_factura, id_producto, precio_unitario, cantidad, descuento, decuento_porcentaje, sub_total, valor_iva, valor_ice, valor_irbpnr, total, adicional)
         select ${f.id}, d.id_producto, d.${tx(c.colPrecio)}, d.cantidad, d.descuento, d.${tx(c.colDescPct)}, d.sub_total, d.valor_iva, d.valor_ice, d.valor_irbpnr, d.total, d.adicional
         from ${tx(c.detalle)} d where d.id = ${l.id}`;
-      await tx`update productos_x_bodega set stock = stock - ${l.cantidad} where id_producto = ${l.id_producto} and id_bodega = ${okPunto.id_bodega}`;
+      await descontarArticulo(tx, l.id_producto, okPunto.id_bodega, l.cantidad);
     }
     return f.id;
   });

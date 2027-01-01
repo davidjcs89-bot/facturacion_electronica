@@ -1,68 +1,11 @@
 'use client';
 import { useActionState, useState } from 'react';
-import { leerXml, guardarCompraXml, guardarCompraManual, anularCompra, type EstadoXml, type EstadoForm } from './actions';
+import { guardarCompraManual, anularCompra, type EstadoForm } from './actions';
 import { BuscadorProducto } from '@/components/comprobante/BuscadorProducto';
 import { SelectorCliente } from '@/components/comprobante/SelectorCliente';
 import { money } from '@/lib/formato';
 
 type Bodega = { id: number; nombre: string };
-
-export function ImportarXml({ bodegas }: { bodegas: Bodega[] }) {
-  const [e1, leer, p1] = useActionState<EstadoXml, FormData>(leerXml, {});
-  const [e2, guardar, p2] = useActionState<EstadoXml, FormData>(guardarCompraXml, {});
-  const f = e1.factura;
-  return (
-    <>
-      <form action={leer} className="card">
-        <h2>1. Archivo XML de la factura del proveedor</h2>
-        {e1.mensaje && <div className="alerta error">{e1.mensaje}</div>}
-        <div className="filtros">
-          <div className="campo busqueda"><label>XML autorizado (descargado del SRI o recibido por correo)</label><input type="file" name="archivo" accept=".xml,text/xml" required /></div>
-          <button className="btn" disabled={p1}>{p1 ? 'Leyendo…' : 'Leer XML'}</button>
-        </div>
-      </form>
-      {f && (
-        <form action={guardar}>
-          <input type="hidden" name="factura" value={JSON.stringify(f)} />
-          <div className="card">
-            <h2>2. Revisar y guardar</h2>
-            {e2.mensaje && <div className="alerta error">{e2.mensaje}</div>}
-            <dl className="datos" style={{ marginBottom: 12 }}>
-              <dt>Proveedor</dt><dd>{f.razonSocial} · RUC {f.ruc}</dd>
-              <dt>Factura</dt><dd>{f.numero} del {f.fechaEmision.split('-').reverse().join('/')}</dd>
-              <dt>Total</dt><dd>${money(f.total)} (sin impuestos ${money(f.totalSinImpuestos)})</dd>
-            </dl>
-            <div className="form-grid">
-              <div className="campo"><label>Bodega de ingreso *</label><select name="id_bodega">{bodegas.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</select></div>
-              <div className="campo check" style={{ alignSelf: 'end' }}><input type="checkbox" id="act" name="actualizar_productos" /><label htmlFor="act">Actualizar nombre y precio de productos existentes</label></div>
-            </div>
-          </div>
-          <div className="card sin-padding">
-            <div className="tabla-wrap">
-              <table className="tabla tarjetas">
-                <thead><tr><th>Código</th><th>Descripción</th><th className="num">Cant.</th><th className="num">Costo unit.</th><th className="num">Subtotal</th><th>Producto</th><th className="num">Precio venta (sin IVA)</th></tr></thead>
-                <tbody>{f.detalles.map((d, k) => {
-                  const ex = e1.existentes?.[d.codigo];
-                  return (
-                    <tr key={k}>
-                      <td className="nowrap" data-r="sub">{d.codigo}</td><td data-r="titulo">{d.descripcion}</td>
-                      <td className="num" data-r="sub2" data-p="Cant. ">{d.cantidad}</td>
-                      <td className="num" data-r="sub2" data-x=" × $">{money(d.precioUnitario)}</td>
-                      <td className="num" data-r="monto">{money(d.precioTotalSinImpuesto)}</td>
-                      <td data-r="estado">{ex ? <span className="badge e4">Existe</span> : <span className="badge e6">Nuevo</span>}</td>
-                      <td className="num" data-r="campo" data-p="Precio de venta (sin IVA)"><input name={`pv_${k}`} type="number" inputMode="decimal" step="0.0001" min="0" defaultValue={ex ? ex.precio : d.precioUnitario} style={{ width: 110 }} /></td>
-                    </tr>
-                  );
-                })}</tbody>
-              </table>
-            </div>
-          </div>
-          <button className="btn primario" disabled={p2 || !bodegas.length}>{p2 ? 'Guardando…' : 'Guardar compra e ingresar al inventario'}</button>
-        </form>
-      )}
-    </>
-  );
-}
 
 type Linea = { id_producto: number; codigo: string; nombre: string; cantidad: number; costo: number; iva: number };
 

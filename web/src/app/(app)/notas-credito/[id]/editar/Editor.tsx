@@ -9,7 +9,7 @@ function Msg({ e }: { e: Estado }) {
   return <div className={`alerta ${e.ok ? 'ok' : 'error'}`}>{e.mensaje}</div>;
 }
 
-export function CabeceraNC({ id, puntos, valores }: { id: number; puntos: Opcion[]; valores: { id_punto_emision: number; fecha: string; motivo: string } }) {
+export function CabeceraNC({ id, puntos, valores }: { id: number; puntos: Opcion[]; valores: { id_punto_emision: number; fecha: string; motivo: string; devolver: boolean } }) {
   const [e, accion, pend] = useActionState<Estado, FormData>(actualizarCabecera, {});
   return (
     <form action={accion} className="card">
@@ -21,6 +21,9 @@ export function CabeceraNC({ id, puntos, valores }: { id: number; puntos: Opcion
         </div>
         <div className="campo"><label>Fecha de emisión</label><input type="date" name="fecha_emision" defaultValue={valores.fecha} /></div>
         <div className="campo ancho"><label>Motivo *</label><input name="motivo" defaultValue={valores.motivo} maxLength={200} required /></div>
+        <div className="campo ancho check"><input type="checkbox" id="devolver_stock" name="devolver_stock" defaultChecked={valores.devolver}
+          onChange={(ev) => ev.currentTarget.form?.requestSubmit()} />
+          <label htmlFor="devolver_stock">Devolución: al autorizarse, los artículos vuelven a la bodega del punto de emisión</label></div>
       </div>
       <div className="acciones" style={{ marginTop: 12 }}><button className="btn" disabled={pend}>{pend ? 'Guardando…' : 'Guardar datos generales'}</button></div>
     </form>
