@@ -54,6 +54,10 @@ export async function ejecutarLimpieza(por: string) {
   const errores: string[] = [];
   for (const e of emisores) {
     try {
+      // Se recuerda el RUC: si se vuelve a registrar, entra sin días de prueba gratis
+      if (e.ruc && /^\d{13}$/.test(e.ruc)) {
+        await sql`insert into ruc_borrado (ruc, razon_social) values (${e.ruc}, ${e.nombre}) on conflict do nothing`.catch(() => undefined);
+      }
       await sql`select borrar_emisor_sin_uso(${e.id})`;
       borrados++;
     } catch (err) {
