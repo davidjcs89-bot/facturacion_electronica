@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { requerirEmisor } from '@/lib/auth';
-import { Cabecera, Estado, Vacio } from '@/components/ui';
-import { fecha, money } from '@/lib/formato';
+import { Cabecera, Vacio } from '@/components/ui';
+import { money } from '@/lib/formato';
 import { comprobantesEnRevision, productosEnRevision } from '@/lib/revision';
-import { AccionesComprobante, CorregirIva } from './Acciones';
+import { CorregirIva } from './Acciones';
+import { RevisionGranel } from './Granel';
 import type { SP } from '@/lib/params';
 
 export const dynamic = 'force-dynamic';
@@ -40,24 +41,10 @@ export default async function Revision({ searchParams }: { searchParams: SP }) {
         docs.length === 0 ? <Vacio>No hay comprobantes pendientes de días anteriores.</Vacio> : (
           <>
             <div className="alerta aviso">Regla: un comprobante con fecha anterior a hoy <strong>no se envía al SRI</strong> (si se autoriza con fecha antigua genera multa). «Consultar al SRI» solo pregunta si ya estaba autorizado.</div>
-            <div className="card sin-padding">
-              {docs.map((d) => {
-                const borrador = !d.clave || d.clave.length !== 49;
-                return (
-                  <div key={`${d.tipo}-${d.id}`} className="fila-revision">
-                    <div className="fila">
-                      <strong>{d.cliente ?? d.nombre}</strong>
-                      {d.total != null && <strong>${money(d.total)}</strong>}
-                    </div>
-                    <div className="fila muted" style={{ fontSize: 13 }}>
-                      <span>{d.nombre} {d.numero || `borrador #${d.id}`} · {fecha(d.fecha)}</span>
-                      <Estado id={d.estado} />
-                    </div>
-                    <AccionesComprobante tipo={d.tipo} id={d.id} ruta={d.ruta} borrador={borrador} tieneClave={!borrador} mensaje={d.mensaje} />
-                  </div>
-                );
-              })}
-            </div>
+            <RevisionGranel docs={docs.map((d) => ({
+              tipo: d.tipo, id: d.id, nombre: d.nombre, ruta: d.ruta, numero: d.numero, fecha: new Date(d.fecha).toISOString(), estado: d.estado,
+              borrador: !d.clave || d.clave.length !== 49, cliente: d.cliente, total: d.total == null ? null : Number(d.total), mensaje: d.mensaje,
+            }))} />
           </>
         )
       ) : (

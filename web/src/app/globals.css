@@ -760,3 +760,28 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .fd-check input { width: auto; margin-top: 3px; }
 .fd-pie { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .fd-chip { display: inline-block; background: #e7f0ff; color: var(--primary); border-radius: 14px; padding: 4px 12px; font-size: 12.5px; margin-bottom: 10px; }
+
+/* ===== Revisión: acciones a granel ===== */
+.rg-grupos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.rg-grupo { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: var(--text); }
+.rg-grupo b { margin-left: 4px; }
+.rg-grupo.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.rg-selbar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #f8fafd; font-size: 13px; cursor: pointer; }
+.rg-selbar input, .rg-check { width: 18px; height: 18px; flex: none; }
+.rg-fila { display: flex; gap: 10px; align-items: flex-start; }
+.rg-check { margin-top: 3px; }
+.rg-cuerpo { flex: 1; min-width: 0; }
+.rg-ojo { font-size: 12px; color: #7a4f06; margin-top: 2px; }
+.rg-barra { position: sticky; bottom: 0; z-index: 150; background: #1d2433; color: #fff; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; padding: 10px 14px; border-radius: 10px; margin-top: 10px; box-shadow: 0 -4px 14px rgba(0,0,0,.15); }
+.rg-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.rg-barra .btn { background: #fff; }
+.rg-ventana { width: min(520px, 96vw); }
+.rg-prog { height: 8px; background: #e5e9ef; border-radius: 6px; overflow: hidden; }
+.rg-prog i { display: block; height: 100%; background: var(--primary); transition: width .3s; }
+.rg-pie { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .rg-barra { bottom: calc(64px + env(safe-area-inset-bottom)); border-radius: 10px; }
+  .rg-botones { width: 100%; }
+  .rg-botones .btn { flex: 1; min-height: 44px; }
+}

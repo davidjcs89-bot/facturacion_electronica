@@ -33,7 +33,7 @@ export async function comprobantesEnRevision(emisorId: number): Promise<Comproba
       where x.${sql(m.colEmisor)} = ${emisorId} and x.estado in ${sql(ESTADOS_PROBLEMA)} and ${antesDeHoy('x.' + m.colFecha)}`;
   });
   const union = partes.reduce((a, b) => sql`${a} union all ${b}`);
-  const filas = await sql<Omit<ComprobanteRevision, 'nombre' | 'ruta'>[]>`select * from (${union}) u order by u.fecha desc, u.id desc limit 500`;
+  const filas = await sql<Omit<ComprobanteRevision, 'nombre' | 'ruta'>[]>`select * from (${union}) u order by u.fecha desc, u.id desc limit 2000`;
   return filas.map((f) => ({ ...f, nombre: manejador(f.tipo).nombre, ruta: manejador(f.tipo).ruta }));
 }
 
