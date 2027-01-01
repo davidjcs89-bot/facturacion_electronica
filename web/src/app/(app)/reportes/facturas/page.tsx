@@ -20,7 +20,7 @@ export default async function ReporteFacturas({ searchParams }: { searchParams: 
   return (
     <>
       <Volver />
-      <Cabecera titulo="Facturas autorizadas" sub={`${filas.length.toLocaleString('es-EC')} facturas · total ${$(suma('total'))}`}>
+      <Cabecera titulo="Facturas autorizadas" sub={`${filas.length.toLocaleString('es-EC')} ${filas.length === 1 ? 'factura' : 'facturas'} · total ${$(suma('total'))}`}>
         <a className="btn" href={`/reportes/csv?${qs}`}>Descargar Excel</a>
       </Cabecera>
       <FiltrosPeriodo desde={desde} hasta={hasta} q={q} placeholder="Cliente, identificación o número">

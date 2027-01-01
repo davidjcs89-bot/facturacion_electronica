@@ -18,7 +18,7 @@ export default async function ReporteRetenciones({ searchParams }: { searchParam
   return (
     <>
       <Volver />
-      <Cabecera titulo="Retenciones emitidas" sub={`${filas.length.toLocaleString('es-EC')} autorizadas · total retenido ${$(suma('total'))}`}>
+      <Cabecera titulo="Retenciones emitidas" sub={`${filas.length.toLocaleString('es-EC')} ${filas.length === 1 ? 'autorizada' : 'autorizadas'} · total retenido ${$(suma('total'))}`}>
         <a className="btn" href={`/reportes/csv?${qs}`}>Descargar Excel</a>
       </Cabecera>
       <FiltrosPeriodo desde={desde} hasta={hasta} q={q} placeholder="Proveedor, RUC o número" />

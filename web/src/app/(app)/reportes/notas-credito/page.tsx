@@ -18,7 +18,7 @@ export default async function ReporteNotasCredito({ searchParams }: { searchPara
   return (
     <>
       <Volver />
-      <Cabecera titulo="Notas de crédito" sub={`${filas.length.toLocaleString('es-EC')} autorizadas · total ${$(suma('total'))}`}>
+      <Cabecera titulo="Notas de crédito" sub={`${filas.length.toLocaleString('es-EC')} ${filas.length === 1 ? 'autorizada' : 'autorizadas'} · total ${$(suma('total'))}`}>
         <a className="btn" href={`/reportes/csv?${qs}`}>Descargar Excel</a>
       </Cabecera>
       <FiltrosPeriodo desde={desde} hasta={hasta} q={q} placeholder="Cliente, identificación, número o factura" />

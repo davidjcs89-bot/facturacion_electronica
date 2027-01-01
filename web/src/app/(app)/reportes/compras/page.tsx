@@ -22,7 +22,7 @@ export default async function ReporteCompras({ searchParams }: { searchParams: S
   return (
     <>
       <Volver />
-      <Cabecera titulo="Compras" sub={`${filas.length.toLocaleString('es-EC')} compras · total ${$(suma('total'))}`}>
+      <Cabecera titulo="Compras" sub={`${filas.length.toLocaleString('es-EC')} ${filas.length === 1 ? 'compra' : 'compras'} · total ${$(suma('total'))}`}>
         <a className="btn" href={`/reportes/csv?${qs}`}>Descargar Excel</a>
       </Cabecera>
       <FiltrosPeriodo desde={desde} hasta={hasta} q={q} placeholder="Proveedor, RUC o número" />
