@@ -53,6 +53,12 @@ export default async function Inicio() {
   const mesAnt = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'America/Guayaquil' })
     .format(new Date(new Date().setDate(0))).replace('.', '');
   const cambio = v.ant_total > 0 ? Math.round(((v.mes_total - v.ant_total) / v.ant_total) * 100) : null;
+  const cambioAnio = v.anio_total > 0 ? Math.round(((v.mes_total - v.anio_total) / v.anio_total) * 100) : null;
+  const hoyEc = new Date(Date.now() - 5 * 3600 * 1000);
+  const anioAnt = hoyEc.getUTCFullYear() - 1;
+  const mesLargo = new Intl.DateTimeFormat('es-EC', { month: 'long', timeZone: 'UTC' }).format(hoyEc);
+  const mesCorto = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'UTC' }).format(hoyEc).replace('.', '');
+  const diaHoy = hoyEc.getUTCDate();
   const n0 = (s.nombre || s.usuario || '').split(' ')[0];
   const nombre = n0.charAt(0).toUpperCase() + n0.slice(1).toLowerCase();
 
@@ -88,13 +94,15 @@ export default async function Inicio() {
       )}
 
       <div className="tab-principal">
+        <div className="tab-col">
         <Link href="/reportes/facturas" className="card tab-ventas">
           <div className="tab-fila"><span className="tab-et">Ventas autorizadas</span><span className="muted chico">sin pruebas</span></div>
           <div className="tab-tres">
             <div><span className="muted chico">Hoy</span><strong>${money(v.hoy_total)}</strong><span className="muted chico">{v.hoy_n} {v.hoy_n === 1 ? 'factura' : 'facturas'}</span></div>
             <div><span className="muted chico">Este mes</span><strong>${money(v.mes_total)}</strong>
               {cambio == null ? <span className="muted chico">{v.mes_n} facturas</span>
-                : <span className="chico" style={{ color: cambio >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{cambio >= 0 ? '▲' : '▼'} {Math.abs(cambio)} % vs {mesAnt}.</span>}</div>
+                : <span className="chico" style={{ color: cambio >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{cambio >= 0 ? '▲' : '▼'} {Math.abs(cambio)} % vs {mesAnt}.</span>}
+              {cambioAnio != null && <span className="chico" style={{ color: cambioAnio >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{cambioAnio >= 0 ? '▲' : '▼'} {Math.abs(cambioAnio)} % vs {mesCorto}. {anioAnt}</span>}</div>
             <div><span className="muted chico">30 días</span><strong>${money(v.d30_total)}</strong><span className="muted chico">{v.d30_n} facturas</span></div>
           </div>
           <svg className="tab-grafico" viewBox="0 0 280 60" preserveAspectRatio="none" role="img" aria-label="Ventas autorizadas por día, últimos 14 días">
@@ -105,6 +113,11 @@ export default async function Inicio() {
           </svg>
           <span className="muted chico">Últimos 14 días · toque para ver el reporte</span>
         </Link>
+        {v.anio_n > 0 && <Link href="/reportes/resumen" className="tab-anio">
+          <span>{mesLargo.charAt(0).toUpperCase() + mesLargo.slice(1)} {anioAnt}, del 1 al {diaHoy}: <b>${money(v.anio_total)}</b> en {v.anio_n} {v.anio_n === 1 ? 'factura' : 'facturas'}</span>
+          <span>Ver comparación ›</span>
+        </Link>}
+        </div>
 
         <section className="tab-atencion">
           <span className="tab-et">Requiere atención</span>

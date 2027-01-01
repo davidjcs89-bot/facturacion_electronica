@@ -626,3 +626,62 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
   .aceptar-simple { margin-top: auto; }
   .ventana-legal { width: 100%; max-height: 88vh; border-radius: 16px 16px 0 0; }
 }
+
+/* ===== Inicio: comparación con el mismo mes del año anterior ===== */
+.tab-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tab-anio { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; text-decoration: none; }
+.tab-anio > span:last-child { color: var(--primary); white-space: nowrap; }
+
+/* ===== Cuadros de fecha: mismo alto y ancho que los demás campos en todas las pantallas (iPhone/Safari) ===== */
+input[type="date"], input[type="datetime-local"], input[type="month"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%;
+  box-sizing: border-box; text-align: left; background-color: #fff;
+}
+input[type="date"]::-webkit-date-and-time-value, input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+input[type="date"]::-webkit-datetime-edit { padding: 0; }
+.campo { min-width: 0; }
+/* En celular, fechas, textos y listas de un formulario con el mismo alto (44 px), para que no queden desiguales lado a lado */
+@media (max-width: 860px) {
+  input[type="date"], input[type="datetime-local"], .campo input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .campo select { min-height: 44px; font-size: 16px; }
+}
+
+/* ===== Reportes ===== */
+.rep-volver { display: inline-block; font-size: 13px; margin-bottom: 4px; }
+.rep-hub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rep-hub a.card { display: flex; gap: 12px; align-items: center; color: var(--text); text-decoration: none; margin-bottom: 0; }
+.rep-hub a.card:hover { border-color: #c5d3ea; }
+.rep-hub b { display: block; }
+.rep-hub small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.rep-ic { font-size: 22px; width: 40px; height: 40px; border-radius: 10px; background: #eef3fb; display: grid; place-items: center; flex: none; }
+.rep-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 190px)) auto; align-items: end; }
+.rep-filtros .campo { min-width: 0; }
+.rep-filtros .campo.rep-ancho { min-width: 0; }
+.rep-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.rep-kpis .card { margin: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rep-kpis strong { font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-kpis .chico { font-size: 12px; }
+.rep-resumen .rep-sec td { background: #f4f6fa; font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+.rep-resumen .rep-total td { font-weight: 700; border-top: 2px solid var(--border); }
+.rep-leyenda { display: flex; gap: 16px; font-size: 12.5px; margin-bottom: 6px; }
+.rep-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.rep-a { background: var(--primary); }
+.rep-b { background: #c3d2ea; }
+.rep-barras { display: flex; align-items: stretch; gap: 6px; height: 190px; margin-bottom: 6px; }
+.rep-mes { flex: 1; display: flex; flex-direction: column; min-width: 0; text-decoration: none; color: var(--muted); }
+.rep-mes small { text-align: center; font-size: 11px; margin-top: 4px; }
+.rep-pareja { flex: 1; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--border); }
+.rep-pareja i { flex: 1; border-radius: 3px 3px 0 0; min-height: 1px; display: block; }
+.rep-mes:hover .rep-pareja { background: #f4f7fc; }
+@media (max-width: 860px) {
+  .rep-hub { grid-template-columns: 1fr; gap: 8px; }
+  .rep-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rep-filtros .campo.rep-ancho { grid-column: 1 / -1; }
+  .rep-filtros > .btn { grid-column: 1 / -1; min-height: 44px; }
+  .rep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rep-kpis strong { font-size: 1.05rem; }
+  .rep-barras { height: 140px; gap: 3px; }
+  .rep-mes small { font-size: 10px; }
+  .rep-resumen th, .rep-resumen td { padding: 7px 8px; font-size: 13px; }
+  .rep-resumen td:first-child { white-space: normal; }
+}
