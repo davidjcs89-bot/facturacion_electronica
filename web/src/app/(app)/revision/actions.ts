@@ -115,3 +115,74 @@ export async function corregirIva(_p: Resultado, form: FormData): Promise<Result
   revalidatePath('/revision');
   return { ok: true, mensaje: `${r.count} producto(s) cambiados a IVA 15 %.` };
 }
+
+/* ===================== A granel ===================== */
+
+type Item = { tipo: number; id: number };
+const TIPOS_OK = [1, 2, 3, 4, 5, 6];
+
+/**
+ * Consulta al SRI unos pocos comprobantes (el navegador los manda de a poco y muestra el avance).
+ * Solo PREGUNTA: no envía nada y no manda correos al cliente.
+ */
+export async function consultarVarios(items: Item[]): Promise<{ id: number; tipo: number; resultado: 'autorizado' | 'no' | 'sin_clave' | 'error'; mensaje: string }[]> {
+  const s = await requerirEmisor();
+  const out = [];
+  for (const it of items.slice(0, 5)) {
+    const tipo = Number(it.tipo), id = Number(it.id);
+    if (!TIPOS_OK.includes(tipo)) continue;
+    try {
+      const m = manejador(tipo);
+      const [x] = await sql<{ estado: number; clave: string | null }[]>`
+        select estado, ${sql(m.colClave)} clave from ${sql(m.tabla)} where id = ${id} and ${sql(m.colEmisor)} = ${s.emisorId}`;
+      if (!x) { out.push({ id, tipo, resultado: 'error' as const, mensaje: 'No encontrado' }); continue; }
+      if (!x.clave || x.clave.length !== 49) { out.push({ id, tipo, resultado: 'sin_clave' as const, mensaje: 'Sin clave: nunca llegó al SRI' }); continue; }
+      const r = await consultarAutorizacionYGuardar(tipo, id, s.emisorId, { sinCorreo: true });
+      if (r.estado === ESTADO.AUTORIZADO) out.push({ id, tipo, resultado: 'autorizado' as const, mensaje: 'Autorizado en el SRI' });
+      else out.push({ id, tipo, resultado: 'no' as const, mensaje: /no tiene registrado/i.test(r.mensaje) ? 'El SRI no lo tiene registrado' : r.mensaje });
+    } catch (e) {
+      out.push({ id, tipo, resultado: 'error' as const, mensaje: (e as Error).message });
+    }
+  }
+  revalidatePath('/revision');
+  return out;
+}
+
+/** Anula en este sistema (no en el SRI) varios comprobantes en revisión. devolverStock: las facturas regresan sus artículos a la bodega. */
+export async function anularVarios(items: Item[], devolverStock: boolean): Promise<Resultado> {
+  try {
+    const s = await requerirEmisor();
+    const lista = items.slice(0, 2000).map((x) => ({ tipo: Number(x.tipo), id: Number(x.id) })).filter((x) => TIPOS_OK.includes(x.tipo));
+    if (!lista.length) return { mensaje: 'No hay comprobantes elegidos' };
+    let n = 0;
+    await sql.begin(async (tx) => {
+      for (const tipo of TIPOS_OK) {
+        const ids = lista.filter((x) => x.tipo === tipo).map((x) => x.id);
+        if (!ids.length) continue;
+        const m = manejador(tipo);
+        // Solo los que siguen en revisión (estado con problema) y son de esta empresa
+        const r = await tx<{ id: number }[]>`
+          update ${tx(m.tabla)} set estado = ${ESTADO.ANULADO}, fecha_modificacion = now() at time zone 'America/Guayaquil'
+          where ${tx(m.colEmisor)} = ${s.emisorId} and id in ${tx(ids)} and estado in ${tx(ESTADOS_PROBLEMA)}
+          returning id`;
+        n += r.length;
+        if (tipo === 1 && devolverStock && r.length) {
+          const anuladas = r.map((x) => x.id);
+          await tx`
+            update productos_x_bodega x set stock = x.stock + q.cant
+            from (select d.id_producto, sum(d.cantidad) cant, max(p.id_bodega) bodega
+                  from detalle_factura d join factura f on f.id = d.id_factura join puntos_emisior p on p.id = f.id_punto_emison
+                  join producto pr on pr.id = d.id_producto and pr.tipo_producto = 1
+                  where d.id_factura in ${tx(anuladas)} group by d.id_producto) q
+            where x.id = (select min(y.id) from productos_x_bodega y where y.id_producto = q.id_producto and y.id_bodega = q.bodega)`;
+        }
+      }
+    });
+    const { registrarLog } = await import('@/lib/correo');
+    await registrarLog(`Revisión a granel: ${n} comprobantes anulados en el sistema (emisor ${s.emisorId}, por ${s.usuario}, devolver stock: ${devolverStock ? 'sí' : 'no'})`);
+    revalidatePath('/revision');
+    return { ok: true, mensaje: `${n} ${n === 1 ? 'comprobante anulado' : 'comprobantes anulados'} en el sistema. No se envió nada al SRI.${devolverStock ? ' Los artículos de las facturas volvieron al stock.' : ''}` };
+  } catch (e) {
+    return { mensaje: (e as Error).message };
+  }
+}

@@ -290,7 +290,7 @@ async function desencolar(tipoDoc: number, id: number) {
 }
 
 /** Consulta la autorizacion en el SRI y actualiza estado, XML autorizado y RIDE. */
-export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number, emisorId: number): Promise<ResultadoEmision> {
+export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number, emisorId: number, opciones?: { sinCorreo?: boolean }): Promise<ResultadoEmision> {
   const m = manejador(tipoDoc);
   const [doc] = await sql<{ clave: string; estado: number }[]>`
     select ${sql(m.colClave)} clave, estado from ${sql(m.tabla)} where id = ${id} and ${sql(m.colEmisor)} = ${emisorId}`;
@@ -306,6 +306,8 @@ export async function consultarAutorizacionYGuardar(tipoDoc: number, id: number,
       : { xml_retornado: null, valido: true, mensajes: null });
     await cambiarEstado(tipoDoc, id, ESTADO.AUTORIZADO, r.fechaAutorizacion);
     await desencolar(tipoDoc, id);
+    // En la revisión a granel (comprobantes antiguos) no se envía correo al cliente
+    if (opciones?.sinCorreo) return { ok: true, estado: ESTADO.AUTORIZADO, mensaje: 'Autorizado por el SRI.' };
     const correo = await enviarAlReceptor(tipoDoc, id).catch((e) => (e as Error).message);
     return {
       ok: true,
