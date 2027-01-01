@@ -813,3 +813,6 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .limpieza-fila { display: flex; gap: 8px; flex-wrap: wrap; }
 .limpieza-fila input { max-width: 200px; }
 .rojo { color: var(--danger); }
+/* Administrador: volver a la empresa / salir a administración */
+.sidebar .item.volver-empresa { color: #9ec1ff; font-weight: 600; }
+.enlace-boton { background: none; border: 0; padding: 0; font: inherit; color: var(--primary); cursor: pointer; text-decoration: underline; width: auto; }

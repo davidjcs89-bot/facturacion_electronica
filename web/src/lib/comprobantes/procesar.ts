@@ -166,6 +166,10 @@ async function cambiarEstado(tipoDoc: number, id: number, estado: number, fechaA
   } else {
     await sql`update ${sql(m.tabla)} set estado = ${estado}, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${id}`;
   }
+  // La empresa que ya autoriza comprobantes está activa: si seguía «Sin confirmar» (0), pasa a «Activo» (1)
+  if (estado === ESTADO.AUTORIZADO) {
+    await sql`update emisor set estado = 1 where estado = 0 and id = (select ${sql(m.colEmisor)} from ${sql(m.tabla)} where id = ${id})`.catch(() => undefined);
+  }
   // Nota de crédito de devolución: al autorizarse, los artículos vuelven a la bodega (si falla, no afecta la autorización)
   if (estado === ESTADO.AUTORIZADO && tipoDoc === TIPO_DOC.NOTA_CREDITO) {
     const { devolverStockNotaCredito } = await import('@/lib/inventario/devolucion');
