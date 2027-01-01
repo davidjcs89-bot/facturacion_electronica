@@ -82,6 +82,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/admin/legal', texto: 'Documentos legales' },
       { href: '/admin/avisos', texto: 'Avisos' },
       { href: '/admin/correos', texto: 'Cuentas de correo' },
+      { href: '/admin/limpieza', texto: 'Limpieza de datos sin uso' },
     ],
   },
 ];
