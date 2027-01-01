@@ -49,7 +49,13 @@ export const MENU: GrupoMenu[] = [
     titulo: 'Reportes',
     requiereEmisor: true,
     items: [
+      { href: '/reportes', texto: 'Todos los reportes' },
+      { href: '/reportes/resumen', texto: 'Resumen del mes' },
+      { href: '/reportes/anual', texto: 'Comparativo por año' },
       { href: '/reportes/facturas', texto: 'Facturas autorizadas' },
+      { href: '/reportes/notas-credito', texto: 'Notas de crédito' },
+      { href: '/reportes/compras', texto: 'Compras' },
+      { href: '/reportes/retenciones', texto: 'Retenciones emitidas' },
       { href: '/reportes/kardex', texto: 'Kardex de producto' },
     ],
   },

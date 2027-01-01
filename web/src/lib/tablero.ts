@@ -10,7 +10,7 @@ export type Tablero = Awaited<ReturnType<typeof datosTablero>>;
 
 export async function datosTablero(e: number) {
   const ventasQ = sql<{
-    hoy_total: number; hoy_n: number; mes_total: number; mes_n: number; ant_total: number;
+    hoy_total: number; hoy_n: number; mes_total: number; mes_n: number; ant_total: number; anio_total: number; anio_n: number;
     d30_total: number; d30_n: number; no_aut: number; borradores: number; en_proceso: number;
     serie: { d: string; t: number }[];
   }[]>`
@@ -29,6 +29,14 @@ export async function datosTablero(e: number) {
       count(f.d) filter (where f.venta and f.d >= date_trunc('month', hoy.d))::int mes_n,
       coalesce(sum(f.total) filter (where f.venta and f.d >= date_trunc('month', hoy.d) - interval '1 month'
         and f.d <= hoy.d - interval '1 month'), 0)::float ant_total,
+      (select coalesce(sum(x.total), 0) from factura x where x.id_emisor = ${e} and x.estado = 6
+        and substr(coalesce(x.clave_de_acceso, ''), 24, 1) <> '1'
+        and x.fecha_emision >= date_trunc('month', hoy.d - interval '1 year')
+        and x.fecha_emision < (hoy.d - interval '1 year')::date + 1)::float anio_total,
+      (select count(*) from factura x where x.id_emisor = ${e} and x.estado = 6
+        and substr(coalesce(x.clave_de_acceso, ''), 24, 1) <> '1'
+        and x.fecha_emision >= date_trunc('month', hoy.d - interval '1 year')
+        and x.fecha_emision < (hoy.d - interval '1 year')::date + 1)::int anio_n,
       coalesce(sum(f.total) filter (where f.venta and f.d > hoy.d - 30), 0)::float d30_total,
       count(f.d) filter (where f.venta and f.d > hoy.d - 30)::int d30_n,
       count(f.d) filter (where f.estado in (5, 7) and f.d = hoy.d)::int no_aut,
