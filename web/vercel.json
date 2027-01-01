@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/compactar-xml",
       "schedule": "41 8 * * *"
+    },
+    {
+      "path": "/api/cron/limpieza",
+      "schedule": "23 9 * * *"
     }
   ]
 }

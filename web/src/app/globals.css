@@ -807,3 +807,9 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .banner-iva form { display: flex; flex-direction: column; gap: 4px; max-width: 280px; }
 .banner-iva small { font-size: 11.5px; color: #8e2a1f; }
 @media (max-width: 860px) { .banner-iva form { max-width: none; width: 100%; } .banner-iva .btn { min-height: 44px; } }
+
+/* ===== Limpieza de datos sin uso ===== */
+.limpieza-form { display: flex; flex-direction: column; gap: 8px; }
+.limpieza-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+.limpieza-fila input { max-width: 200px; }
+.rojo { color: var(--danger); }
