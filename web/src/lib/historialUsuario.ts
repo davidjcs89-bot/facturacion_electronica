@@ -50,3 +50,16 @@ export async function motivosParaNoBorrar(id: number, uidActual: number): Promis
   if (u.ultimo_ingreso) m.push('Ya ingresó al sistema');
   return m;
 }
+
+/**
+ * ¿Se puede dar de baja («Eliminar usuario»)? Solo usuarios sin registros: si su empresa tiene comprobantes,
+ * compras, pedidos o proformas, no se elimina (para quitarle el acceso se pone en estado Inactivo).
+ */
+export async function motivoParaNoEliminar(id: number, uidActual: number): Promise<string | null> {
+  if (id === uidActual) return 'Es su propio usuario';
+  const motivos = await motivosParaNoBorrar(id, uidActual);
+  if (motivos.includes('Su empresa tiene comprobantes, compras, pedidos o proformas')) {
+    return 'Su empresa tiene comprobantes y registros. Para quitarle el acceso, cambie su Estado a «Inactivo» y guarde (se puede volver a activar cuando quiera).';
+  }
+  return null;
+}
