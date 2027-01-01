@@ -8,6 +8,7 @@ import { consultarVarios, anularVarios } from './actions';
 export type DocRevision = {
   tipo: number; id: number; nombre: string; ruta: string; numero: string | null; fecha: string; estado: number;
   borrador: boolean; cliente: string | null; total: number | null; mensaje: string | null;
+  lineas: { codigo: string; nombre: string; cantidad: number; iva: string; noVigente: boolean }[];
 };
 
 /** Códigos del SRI que no son un rechazo definitivo: el comprobante podría estar autorizado */
@@ -109,6 +110,7 @@ export function RevisionGranel({ docs }: { docs: DocRevision[] }) {
                 <Estado id={d.estado} />
               </div>
               {PODRIA_ESTAR.includes(d.g.k) && !d.borrador && <div className="rg-ojo">⚠ Podría estar autorizado en el SRI: consúltelo antes de anular</div>}
+              {d.lineas.length > 0 && <LineasIva lineas={d.lineas} />}
               <AccionesComprobante tipo={d.tipo} id={d.id} ruta={d.ruta} borrador={d.borrador} tieneClave={!d.borrador} mensaje={d.mensaje} />
             </div>
           </div>
@@ -171,5 +173,36 @@ export function RevisionGranel({ docs }: { docs: DocRevision[] }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Artículos de la factura con su % de IVA actual; marca los que tienen un IVA que ya no rige */
+function LineasIva({ lineas }: { lineas: DocRevision['lineas'] }) {
+  const malos = lineas.filter((l) => l.noVigente).length;
+  const [ver, setVer] = useState(malos > 0);
+  return (
+    <div className="rg-lineas">
+      <button type="button" className={`btn chico${malos ? ' rg-btn-mal' : ''}`} onClick={() => setVer(!ver)} aria-expanded={ver}>
+        {ver ? 'Ocultar artículos' : `Artículos (${lineas.length}) · IVA`}{malos ? ` · ⚠ ${malos} no vigente${malos === 1 ? '' : 's'}` : ''}
+      </button>
+      {ver && (
+        <>
+          <div className="rg-tabla-lineas">
+            {lineas.map((l, i) => (
+              <div key={i} className="rg-linea">
+                <span><b>{l.codigo}</b> {l.nombre} · {l.cantidad.toLocaleString('es-EC')} u.</span>
+                <span className={`iva-etq${l.noVigente ? ' mal' : ''}`}>IVA {l.iva}{l.noVigente ? ' · no vigente' : ''}</span>
+              </div>
+            ))}
+          </div>
+          {malos > 0 && (
+            <div className="alerta error chico" style={{ marginTop: 6 }}>
+              ⚠ {malos === 1 ? '1 artículo tiene' : `${malos} artículos tienen`} un IVA que ya no rige (12 % o 14 %). Si copia esta factura como de hoy, se usará el IVA actual del artículo:
+              corríjalo antes en la pestaña «Artículos» de Revisión o en Artículos y servicios.
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }

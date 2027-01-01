@@ -113,6 +113,7 @@ export async function corregirIva(_p: Resultado, form: FormData): Promise<Result
     ? await sql`update producto set codigo_iva = ${IVA_VIGENTE} where id = ${id} and id_emisor = ${s.emisorId} and codigo_iva in ${sql(IVA_ANTIGUOS)}`
     : await sql`update producto set codigo_iva = ${IVA_VIGENTE} where id_emisor = ${s.emisorId} and codigo_iva in ${sql(IVA_ANTIGUOS)}`;
   revalidatePath('/revision');
+  revalidatePath('/productos');
   return { ok: true, mensaje: `${r.count} producto(s) cambiados a IVA 15 %.` };
 }
 
