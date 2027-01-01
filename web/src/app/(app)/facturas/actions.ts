@@ -318,3 +318,36 @@ export async function emitirFactura(_p: Estado, form: FormData): Promise<Estado>
   }
   redirect(destino);
 }
+
+/**
+ * Borrador con artículos de IVA no vigente (12 % / 14 %): cambia esos artículos a IVA 15 % en el catálogo
+ * y recalcula sus líneas manteniendo el precio de venta al público (P.V.P.) que ya tenían.
+ */
+export async function corregirIvaFactura(form: FormData) {
+  const id = Number(form.get('id'));
+  const { s } = await borrador(id);
+  const lineas = await sql<{ id: number; id_producto: number; cantidad: number; precio_unitario: number; pct: number; desc_pct: number; ice: number; irbpnr: number }[]>`
+    select d.id, d.id_producto, d.cantidad, d.precio_unitario::float precio_unitario, iva.porcentaje::float pct, coalesce(d.decuento_porcentaje, 0)::float desc_pct,
+      ice.porcentaje::float ice, irb.porcentaje::float irbpnr
+    from detalle_factura d join producto p on p.id = d.id_producto
+    join porcentaje_impuesto_producto iva on iva.id = p.codigo_iva
+    join porcentaje_impuesto_producto ice on ice.id = p.codigo_ice
+    join porcentaje_impuesto_producto irb on irb.id = p.codigo_irbpnr
+    where d.id_factura = ${id} and p.codigo_iva in (2, 3)`;
+  if (lineas.length) {
+    const [v] = await sql<{ porcentaje: number }[]>`select porcentaje::float porcentaje from porcentaje_impuesto_producto where id = 101`;
+    await sql.begin(async (tx) => {
+      const ids = [...new Set(lineas.map((l) => l.id_producto))];
+      await tx`update producto set codigo_iva = 101, fecha_modificacion = now() at time zone 'America/Guayaquil'
+        where id_emisor = ${s.emisorId} and id in ${tx(ids)} and codigo_iva in (2, 3)`;
+      for (const l of lineas) {
+        const pvp = Math.round(l.precio_unitario * (1 + l.pct / 100) * 100) / 100;
+        const c = calcularLinea(pvp, Number(l.cantidad), l.desc_pct, { ivaPct: v.porcentaje, icePct: l.ice, irbpnrPct: l.irbpnr }, true);
+        await tx`update detalle_factura set ${tx(c)} where id = ${l.id}`;
+      }
+    });
+    await recalcularFactura(id);
+  }
+  revalidatePath('/productos');
+  refrescar(id);
+}
