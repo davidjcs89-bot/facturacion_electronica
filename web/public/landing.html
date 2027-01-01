@@ -169,13 +169,13 @@ footer{padding:28px 18px;background:#0f1b2d;color:#a9b6cc;font-size:14px}footer 
 </div></div></section>
 
 <section class="final"><div class="cont"><h2>Empieza a facturar hoy</h2><p>60 días gratis. Sin tarjeta. Sin instalaciones.</p>
-<div class="ctas" style="justify-content:center"><a class="btn grande" href="#" onclick="abrir('Anual');return false">Probar gratis</a><a class="btn grande" style="background:transparent;color:#fff" href="#" onclick="t('Abre WhatsApp con un mensaje preparado');return false">💬 Escríbenos por WhatsApp</a></div></div></section>
+<div class="ctas" style="justify-content:center"><a class="btn grande" href="#" onclick="abrir('Anual');return false">Probar gratis</a><a class="btn grande" style="background:transparent;color:#fff" href="#" onclick="window.open('https://wa.me/593993858433?text='+encodeURIComponent('Hola, quiero información sobre la facturación electrónica.'),'_blank');return false">💬 Escríbenos por WhatsApp</a></div></div></section>
 </main>
 <footer><div class="cont"><div><b style="color:#fff">Si Do It · Facturación electrónica</b><br>Ecuador · factura.sidoit.com</div><div><a href="/legales/terminos" target="_blank">Términos y condiciones</a><a href="/legales/privacidad" target="_blank">Privacidad</a><a href="#precios">Precios</a></div></div></footer>
 </div>
 <div class="barra-movil"><a class="btn" href="#precios">Ver precios</a><a class="btn prim" href="#" onclick="abrir('Anual');return false">Prueba gratis</a></div>
 <div class="fondo" id="fondo" onclick="if(event.target===this)cerrar()"><div class="ventana">
-<h2 style="font-size:22px;text-align:left;margin:0 0 4px">Empieza tu prueba gratis</h2><div style="color:var(--muted);font-size:14px">60 días gratis. Te contactamos por WhatsApp para crear tu cuenta.</div>
+<h2 style="font-size:22px;text-align:left;margin:0 0 4px">Empieza tu prueba gratis</h2><div style="color:var(--muted);font-size:14px">60 días gratis. Envíanos tus datos por WhatsApp y creamos tu cuenta.</div>
 <div class="campo"><label>Nombre</label><input id="fNom" placeholder="Tu nombre"></div>
 <div class="campo"><label>RUC o cédula</label><input id="fRuc" inputmode="numeric" maxlength="13" placeholder="0102030405001"></div>
 <div class="campo"><label>Celular (WhatsApp)</label><input id="fCel" inputmode="numeric" maxlength="10" placeholder="0991234567"></div>
@@ -189,6 +189,6 @@ function abrir(p){const s=document.getElementById('fPlan');s.selectedIndex=p==='
 function cerrar(){document.getElementById('fondo').style.display='none'}
 function enviar(){const n=fNom.value.trim(),r=fRuc.value.replace(/\D/g,''),c=fCel.value.replace(/\D/g,'');let e='';
  if(!n)e='Escriba su nombre';else if(r.length!==10&&r.length!==13)e='RUC (13 dígitos) o cédula (10 dígitos)';else if(!/^09\d{8}$/.test(c))e='Celular de 10 dígitos, ej. 0991234567';else if(!fAcep.checked)e='Debe aceptar los términos y la política de privacidad';
- fErr.textContent=e;if(e)return;cerrar();t('✓ ¡Listo, '+n+'! Te escribiremos por WhatsApp para crear tu cuenta.')}
+ fErr.textContent=e;if(e)return;const msg='Hola, quiero la prueba gratis de la facturación electrónica.\nNombre: '+n+'\nRUC/Cédula: '+r+'\nCelular: '+c+'\nPlan de interés: '+fPlan.value;window.open('https://wa.me/593993858433?text='+encodeURIComponent(msg),'_blank');cerrar();t('✓ Te llevamos a WhatsApp para enviar tu solicitud.')}
 function t(s){const x=document.getElementById('toast');x.textContent=s;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',3000)}
 </script></body></html>

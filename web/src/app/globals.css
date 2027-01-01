@@ -606,3 +606,23 @@ pre.xml { background: #0f1720; color: #d6e2f0; padding: 12px; border-radius: 6px
 .total-historico > div { background: #f4f8ff; border: 1px solid #dbe5f5; border-radius: 10px; padding: 10px 12px; }
 .total-historico b { display: block; font-size: 18px; }
 @media (max-width: 860px) { .total-historico { grid-template-columns: 1fr; } }
+/* Aceptación simple de documentos legales */
+.aceptar-simple { width: min(440px, 100%); margin-top: 10vh; }
+.lista-aceptar { margin: 6px 0 4px; }
+.item-aceptar { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); }
+.item-aceptar:first-child { border-top: 0; }
+.item-aceptar input { width: 18px; height: 18px; margin: 0; flex: none; }
+.item-aceptar label { flex: 1; cursor: pointer; font-weight: 400; margin: 0; }
+.enlace-leer { background: none; border: 0; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
+.boton-aceptar { width: 100%; min-height: 46px; margin-top: 10px; }
+.enlace-salir { display: block; width: 100%; text-align: center; background: none; border: 0; color: var(--muted); font-size: 13px; margin-top: 10px; cursor: pointer; }
+.cambio-legal { background: #f4f8ff; border: 1px solid #dbe5f5; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: #1f3f7a; margin-top: 8px; white-space: pre-line; }
+.ventana-legal { background: #fff; border-radius: 14px; width: min(680px, 94vw); max-height: 82vh; display: flex; flex-direction: column; }
+.vl-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.vl-x { border: 0; background: #f3f5f9; border-radius: 8px; width: 36px; height: 36px; font-size: 16px; cursor: pointer; flex: none; }
+.vl-cuerpo { padding: 14px 18px; overflow: auto; font-size: 13.5px; line-height: 1.55; }
+.vl-pie { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+@media (max-width: 860px) {
+  .aceptar-simple { margin-top: auto; }
+  .ventana-legal { width: 100%; max-height: 88vh; border-radius: 16px 16px 0 0; }
+}
