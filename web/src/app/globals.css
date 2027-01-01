@@ -752,3 +752,11 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
   .xml-nuevo input { width: 100%; }
   .xml-pie .btn { width: 100%; min-height: 44px; }
 }
+
+/* ===== Filtro por defecto de transacciones ===== */
+.fd-ventana { width: min(480px, 96vw); }
+.fd-form { display: flex; flex-direction: column; gap: 10px; }
+.fd-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.fd-check input { width: auto; margin-top: 3px; }
+.fd-pie { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fd-chip { display: inline-block; background: #e7f0ff; color: var(--primary); border-radius: 14px; padding: 4px 12px; font-size: 12.5px; margin-bottom: 10px; }

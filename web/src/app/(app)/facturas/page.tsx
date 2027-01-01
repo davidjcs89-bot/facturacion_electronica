@@ -7,12 +7,16 @@ import { vozHabilitada } from '@/lib/voz/habilitada';
 import { money, fecha } from '@/lib/formato';
 import { NOMBRE_ESTADO } from '@/lib/constantes';
 import { contarRevision } from '@/lib/revision';
+import { aplicarFiltroDefecto } from '@/lib/filtroDefecto';
+import { FiltroDefecto, AvisoFiltroDefecto } from '@/components/filtro/FiltroDefecto';
 
 const POR_PAGINA = 50;
 
 export default async function Facturas({ searchParams }: { searchParams: SP }) {
   const s = await requerirEmisor();
   const p = await leerParams(searchParams);
+  const ESTADOS_FD: Record<string, string> = Object.fromEntries(Object.entries(NOMBRE_ESTADO).map(([k, v]) => [k, v]));
+  const fd = await aplicarFiltroDefecto('facturas', s.uid, p, ESTADOS_FD);
   const pagina = paginaDe(p);
   const rev = await contarRevision(s.emisorId);
   const q = (p.q ?? '').trim();
@@ -44,15 +48,18 @@ export default async function Facturas({ searchParams }: { searchParams: SP }) {
     left join emisor em on em.id = f.id_emisor
     left join tipo_ambientes ta on ta.id = em.tipo_ambiente
     ${filtro}
-    order by f.fecha_emision desc, f.id desc
+    ${p.ord === 'valor' ? sql`order by f.total desc nulls last, f.id desc` : p.ord === 'antiguos' ? sql`order by f.fecha_emision asc, f.id asc` : sql`order by f.fecha_emision desc, f.id desc`}
     limit ${POR_PAGINA} offset ${(pagina - 1) * POR_PAGINA}`;
   return (
     <>
       <Cabecera titulo="Facturas" sub={<>Autorizado este mes: <strong>${money(per.mes)}</strong> · Últimos 30 días: <strong>${money(per.dias30)}</strong>{conFiltro && <> · En la selección: ${money(tot.total)}</>}{rev.comprobantes > 0 && <> · <Link href="/revision">{rev.comprobantes} de días anteriores en Revisión</Link></>}</>}>
         {vozHabilitada(s.emisorId) && <Link href="/facturas/voz" className="btn solo-escritorio">Factura por voz</Link>}
         <Link href="/facturas/nueva" className="btn primario solo-escritorio">+ Nueva factura</Link>
+        <FiltroDefecto pantalla="facturas" titulo="Facturas" estados={Object.entries(ESTADOS_FD)} conPeriodo={true} conValor={true} guardado={fd.guardado} />
       </Cabecera>
+      <AvisoFiltroDefecto texto={fd.texto} pantalla="facturas" />
       <form className="filtros plegable fija">
+        {p.ord && <input type="hidden" name="ord" value={p.ord} />}
         <div className="campo busqueda"><label>Buscar</label><input name="q" type="search" defaultValue={q} placeholder="Número, cliente, identificación o clave de acceso" /></div>
         {/* Celular: estado y fechas se abren con «Filtros» */}
         <input type="checkbox" id="ver-filtros" className="ver-filtros" defaultChecked={!!(p.estado || p.desde || p.hasta)} />

@@ -5,12 +5,16 @@ import { leerParams, paginaDe, type SP } from '@/lib/params';
 import { Cabecera, Estado, Paginacion, Vacio } from '@/components/ui';
 import { money, fecha } from '@/lib/formato';
 import { NOMBRE_ESTADO } from '@/lib/constantes';
+import { aplicarFiltroDefecto } from '@/lib/filtroDefecto';
+import { FiltroDefecto, AvisoFiltroDefecto } from '@/components/filtro/FiltroDefecto';
 
 const POR_PAGINA = 50;
 
 export default async function Liquidaciones({ searchParams }: { searchParams: SP }) {
   const s = await requerirEmisor();
   const p = await leerParams(searchParams);
+  const ESTADOS_FD: Record<string, string> = Object.fromEntries(Object.entries(NOMBRE_ESTADO).map(([k, v]) => [k, v]));
+  const fd = await aplicarFiltroDefecto('liquidaciones', s.uid, p, ESTADOS_FD);
   const pagina = paginaDe(p);
   const q = (p.q ?? '').trim();
   const filtro = sql`
@@ -26,14 +30,17 @@ export default async function Liquidaciones({ searchParams }: { searchParams: SP
     select f.id, f.numero, f.fecha_emision, c.nombre_cliente cliente, c.identificacion, f.total, f.estado
     from liquidacion_compra f join clientes c on c.id = f.id_cliente
     ${filtro}
-    order by f.fecha_emision desc, f.id desc
+    ${p.ord === 'valor' ? sql`order by f.total desc nulls last, f.id desc` : p.ord === 'antiguos' ? sql`order by f.fecha_emision asc, f.id asc` : sql`order by f.fecha_emision desc, f.id desc`}
     limit ${POR_PAGINA} offset ${(pagina - 1) * POR_PAGINA}`;
   return (
     <>
       <Cabecera titulo="Liquidaciones de compra" sub={`Total autorizado en la selección: $${money(tot.total)}`}>
         <Link href="/liquidaciones/nueva" className="btn primario">+ Nueva liquidación</Link>
+        <FiltroDefecto pantalla="liquidaciones" titulo="Liquidaciones de compra" estados={Object.entries(ESTADOS_FD)} conPeriodo={true} conValor={true} guardado={fd.guardado} />
       </Cabecera>
+      <AvisoFiltroDefecto texto={fd.texto} pantalla="liquidaciones" />
       <form className="filtros">
+        {p.ord && <input type="hidden" name="ord" value={p.ord} />}
         <div className="campo busqueda"><label>Buscar</label><input name="q" defaultValue={q} placeholder="Número, proveedor, identificación o clave de acceso" /></div>
         <div className="campo"><label>Estado</label>
           <select name="estado" defaultValue={p.estado ?? ''}>
