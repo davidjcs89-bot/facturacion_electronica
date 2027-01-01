@@ -9,6 +9,7 @@ import { estadoSuscripcion } from '@/lib/suscripcion';
 import { IndicadorSuscripcion } from '@/components/suscripcion/Aviso';
 import { redirect } from 'next/navigation';
 import { pendientes } from '@/lib/legal';
+import { salirDelEmisor } from './admin/emisores/actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const sus = !esAdmin && emisor ? await estadoSuscripcion(s.emisorId) : null;
   return (
     <div className="shell" data-emisor={s.emisorId ?? ''}>
-      <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} />
+      <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} empresa={emisor ? (emisor.nombre_comercial?.trim() || emisor.razon_social) : null} />
       <div className="main">
         <header className="topbar">
           <div className="emisor">
@@ -33,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 <small>
                   RUC {emisor.ruc} · Ambiente:{' '}
                   <span className={`badge ${emisor.tipo_ambiente === 2 ? 'e6' : 'e1'}`}>{emisor.tipo_ambiente === 2 ? "Producción" : "Pruebas"}</span>
-                  {esAdmin && <> · <Link href="/admin/emisores">cambiar emisor</Link></>}
+                  {esAdmin && <> · <form action={salirDelEmisor} style={{ display: 'inline' }}><button className="enlace-boton">salir a administración</button></form></>}
                 </small>
               </>
             ) : (

@@ -4,10 +4,12 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { MENU } from '@/lib/menu';
 
-export function Sidebar({ esAdmin, tieneEmisor }: { esAdmin: boolean; tieneEmisor: boolean }) {
+export function Sidebar({ esAdmin, tieneEmisor, empresa }: { esAdmin: boolean; tieneEmisor: boolean; empresa?: string | null }) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
-  const grupos = MENU.filter((g) => (g.soloAdminSistema ? esAdmin : true)).filter((g) => (g.requiereEmisor ? tieneEmisor : true));
+  // Administrador en las pantallas de administración: solo el menú de administración (aunque esté trabajando con una empresa)
+  const enAdmin = esAdmin && ruta.startsWith('/admin');
+  const grupos = MENU.filter((g) => (g.soloAdminSistema ? esAdmin : !enAdmin)).filter((g) => (g.requiereEmisor ? tieneEmisor : true));
   return (
     <>
       <button className="btn chico menu-movil" style={{ position: 'fixed', left: 10, bottom: 10, zIndex: 60 }} onClick={() => setAbierto(!abierto)}>
@@ -18,7 +20,9 @@ export function Sidebar({ esAdmin, tieneEmisor }: { esAdmin: boolean; tieneEmiso
           Facturación
           <small>Comprobantes electrónicos</small>
         </Link>
-        <Link href="/" className={`item ${ruta === '/' ? 'activo' : ''}`}>Inicio</Link>
+        {enAdmin && tieneEmisor
+          ? <Link href="/" className="item volver-empresa">← Volver a {empresa ?? 'la empresa'}</Link>
+          : <Link href="/" className={`item ${ruta === '/' ? 'activo' : ''}`}>Inicio</Link>}
         {grupos.map((g) => (
           <div key={g.titulo}>
             <div className="grupo">{g.titulo}</div>
