@@ -132,8 +132,19 @@ export async function estadoContabilidad(e: number) {
 }
 
 export type Cuenta = { codigo: string; nombre: string; signo: string; propia: boolean };
+
+/** Carga el plan oficial de la Superintendencia si aún no está en la base (una sola vez) */
+export async function asegurarPlan() {
+  const { PLAN_SCVS } = await import('./planScvs');
+  const [r] = await sql<{ n: number }[]>`select count(*)::int n from plan_cuenta where id_emisor is null`;
+  if (r.n >= PLAN_SCVS.length) return;
+  await sql`insert into plan_cuenta (id_emisor, codigo, nombre, signo)
+    select null, c, n, s from unnest(${PLAN_SCVS.map((x) => x[0])}::text[], ${PLAN_SCVS.map((x) => x[1])}::text[], ${PLAN_SCVS.map((x) => x[2])}::text[]) as v(c, n, s)
+    where not exists (select 1 from plan_cuenta p where p.id_emisor is null and p.codigo = v.c)`;
+}
 /** Plan de la Superintendencia + subcuentas propias de la empresa, ordenado por código */
 export async function planCuentas(e: number) {
+  await asegurarPlan();
   return sql<Cuenta[]>`
     select codigo, nombre, signo, id_emisor is not null propia from plan_cuenta
     where id_emisor is null or id_emisor = ${e} order by codigo`;

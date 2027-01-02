@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { requerirAdminSistema } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { CONT } from '@/lib/contabilidad';
+import { CONT, asegurarPlan } from '@/lib/contabilidad';
 
 export type Estado = { ok?: boolean; mensaje?: string };
 
@@ -18,6 +18,7 @@ export async function activarContabilidad(form: FormData) {
   const id = Number(form.get('id'));
   const [e] = await sql<{ razon_social: string }[]>`update emisor set cont_estado = ${CONT.ACTIVA}, cont_motivo = null, cont_fecha = now() where id = ${id} returning razon_social`;
   if (!e) return;
+  await asegurarPlan();
   await avisarEmpresa(id, 'Contabilidad activada',
     '<p>El administrador activó la <strong>contabilidad</strong> para su empresa. Ya tiene en el menú Contabilidad el registro de ingresos y gastos y el plan de cuentas de la Superintendencia de Compañías.</p>',
     `Contabilidad activada para el emisor ${id} ${e.razon_social} por el usuario ${s.uid}`);
