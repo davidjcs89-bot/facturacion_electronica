@@ -19,9 +19,10 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
   const gracia = (await configSuscripcion()).gracia;
   const filas = await sql<{
     id: number; nombre_usuario: string; clave: string; nombre: string; apellido: string;
-    estado: number; id_rol: number; id_emisor: number | null; habilitado: boolean; vence: string | null;
+    estado: number; id_rol: number; id_emisor: number | null; habilitado: boolean; vence: string | null; emisor_estado: number | null;
   }[]>`
     select u.id, u.nombre_usuario, u.clave, u.nombre, u.apellido, u.estado, u.id_rol, u.id_emisor,
+           (select e.estado from emisor e where e.id = u.id_emisor) emisor_estado,
            -- La habilitación vale por días completos en hora de Ecuador: «hasta 31/12» funciona todo el 31
            -- Incluye los días de gracia (puede entrar y pagar, pero no emitir)
            (h.fecha_desde is null or h.fecha_hasta is null or
@@ -40,6 +41,10 @@ export async function validarCredenciales(usuario: string, clave: string): Promi
     return { ok: false, error: 'Error en nombre de usuario o clave' };
   }
   if (u.estado !== 1) return { ok: false, error: 'Usuario deshabilitado' };
+  // Empresa inactiva o eliminada: no se ingresa aunque tenga habilitación (el administrador la reactiva)
+  if (u.id_emisor && u.id_rol !== ROL_ADMIN_SISTEMA && (u.emisor_estado === 2 || u.emisor_estado === 3)) {
+    return { ok: false, error: 'La empresa está inactiva. Comuníquese con nosotros por WhatsApp al +593 99 385 8433 para reactivarla.' };
+  }
   if (u.id_emisor && !u.habilitado) {
     return { ok: false, error: 'Usuario deshabilitado: la habilitación del emisor está vencida' };
   }
