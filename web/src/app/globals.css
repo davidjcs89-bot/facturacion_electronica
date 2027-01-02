@@ -935,3 +935,22 @@ tr.anulada td { opacity: .55; }
 .cb-decl tr.cb-sec td { background: #f3f5f9; font-weight: 700; color: #3a4456; }
 .cb-cas { font-weight: 700; color: var(--primary); white-space: nowrap; }
 @media (max-width: 860px) { .cb-filtros-decl { grid-template-columns: 1fr 1fr; } .cb-filtros-decl .campo:first-of-type { grid-column: 1 / -1; } }
+/* ===== Conciliación bancaria ===== */
+.cb-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cb-conc { display: grid; grid-template-columns: 56px 1fr 110px 1.5fr; gap: 10px; align-items: start; padding: 10px 16px; border-bottom: 1px solid #eef0f4; }
+.cb-conc:last-child { border-bottom: 0; }
+.cb-conc-det { font-size: 13px; }
+.cb-sug { font-size: 12.5px; background: #f1f6ff; border: 1px solid #d5e3fb; border-radius: 8px; padding: 6px 8px; }
+.cb-sug.ok { background: #e7f6ec; border-color: #bfe3cb; } .cb-sug.no { background: #fff3e0; border-color: #f0d9a8; }
+.cb-acc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cb-elegir { display: flex; gap: 4px; }
+.cb-elegir select { max-width: 240px; min-height: 30px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 12px; }
+.cb-mapeo { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; }
+.cb-link { color: var(--text); text-decoration: none; }
+@media (max-width: 860px) {
+  .cb-kpis4 { grid-template-columns: 1fr 1fr; }
+  .cb-conc { grid-template-columns: 50px 1fr auto; }
+  .cb-conc > div { grid-column: 1 / -1; }
+  .cb-elegir select { max-width: 100%; flex: 1; }
+  .cb-elegir { width: 100%; }
+}

@@ -76,6 +76,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/contabilidad?t=cobrar', texto: 'Por cobrar' },
       { href: '/contabilidad?t=pagar', texto: 'Por pagar' },
       { href: '/retenciones-recibidas', texto: 'Retenciones recibidas' },
+      { href: '/conciliacion', texto: 'Conciliación bancaria' },
       { href: '/contabilidad/diario', texto: 'Diario' },
       { href: '/contabilidad/mayor', texto: 'Mayor' },
       { href: '/contabilidad/balance', texto: 'Balance de comprobación' },
