@@ -10,6 +10,7 @@ import { FormCliente } from '../FormCliente';
 import { FormFicha, FormNota } from '../FichaNotas';
 import { eliminarNota } from '../fichas';
 import { BotonBorrar } from '../../admin/_comun/BotonBorrar';
+import { CalificacionSri } from './Calificacion';
 
 export default async function EditarCliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   const s = await requerirEmisor();
@@ -37,6 +38,7 @@ export default async function EditarCliente({ params, searchParams }: { params: 
       </Cabecera>
       {p.guardado && <Alerta tipo="ok">Cliente guardado.</Alerta>}
       <FormCliente cliente={c} tiposId={tiposId} tiposCli={tiposCli} />
+      {/^\d{13}$/.test(String(c.identificacion ?? '')) && <CalificacionSri e={s.emisorId} idCliente={idC} ruc={String(c.identificacion)} />}
       <div className="grid c2">
         <FormFicha idCliente={idC} atributos={atributos} />
         <div className="card">

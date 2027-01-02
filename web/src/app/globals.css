@@ -882,3 +882,48 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
   .cb-emi { flex-direction: column; align-items: flex-start; }
   .cb-acc { justify-content: flex-start; }
 }
+
+/* ===== Contabilidad fase 2: libros ===== */
+.cb-o-fac { background: #e7f0fd; color: #1f5fbf; } .cb-o-com { background: #fff3e0; color: #a05a00; } .cb-o-ret { background: #f3ecff; color: #6a3fb5; }
+.cb-o-gas { background: #fdecea; color: #c0392b; } .cb-o-cob { background: #e7f6ec; color: #1e8449; } .cb-o-man { background: #eef0f4; color: #3a4456; }
+.cb-as { border-bottom: 1px solid #eef0f4; }
+.cb-as:last-child { border-bottom: 0; }
+.cb-as summary { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 16px; cursor: pointer; list-style: none; }
+.cb-as summary::-webkit-details-marker { display: none; }
+.cb-as[open] summary { background: #f7f9fc; }
+.cb-as-tabla code, .cb-ef code { font-size: 12px; color: var(--muted); }
+.cb-as-pie { padding: 0 16px 10px; }
+.cb-filtros-diario { display: grid; grid-template-columns: 1fr 1fr 1fr 2fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+.cb-filtros-mayor { display: grid; grid-template-columns: 3fr 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+.cb-asiento { width: min(760px, 98vw); }
+.cb-lin { display: grid; grid-template-columns: 2.4fr 1fr 1fr 34px; gap: 6px; align-items: center; }
+.cb-lin input { min-height: 40px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; font: inherit; width: 100%; background: #fff; }
+.cb-lin input.cb-mala { border-color: var(--danger); background: #fff6f5; }
+.cb-lin-cab { margin-bottom: -4px; }
+.cb-cuadre { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; border-radius: 8px; font-size: 13px; margin: 8px 0; }
+.cb-cuadre.ok { background: #e7f6ec; color: var(--ok); } .cb-cuadre.mal { background: #fdecea; color: var(--danger); }
+.cb-ef tr.n1 td { font-weight: 700; background: #f7f9fc; }
+.cb-ef tr.n2 td { font-weight: 600; }
+.cb-ef tr.n2 td:nth-child(2) { padding-left: 16px; }
+.cb-ef tr.n3 td:nth-child(2) { padding-left: 30px; }
+.cb-ef tr.n4 td:nth-child(2) { padding-left: 44px; color: #3a4456; }
+.cb-reproceso { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+@media (max-width: 860px) {
+  .cb-filtros-diario, .cb-filtros-mayor { grid-template-columns: 1fr 1fr; }
+  .cb-filtros-diario .campo:nth-child(4), .cb-filtros-mayor .campo:first-of-type { grid-column: 1 / -1; }
+  .cb-lin { grid-template-columns: 1fr 78px 78px 34px; }
+  .cb-as summary { padding: 10px 12px; }
+  .cb-ef td:first-child { display: none; }
+}
+
+/* ===== Retenciones: calificación SRI ===== */
+.cb-badge { font-size: 11.5px; border-radius: 10px; padding: 3px 9px; font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
+.cb-badge .muted { font-weight: 400; font-size: 10.5px; }
+.cb-b-gc { background: #fdecea; color: #a12a1d; } .cb-b-ce { background: #fff3e0; color: #a05a00; } .cb-b-ar { background: #e7f0fd; color: #1f5fbf; } .cb-b-ri { background: #e7f6ec; color: #1e8449; }
+.cb-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.cb-retbox { border: 2px solid #f0c36d; background: #fffaf0; }
+.cb-retbox.listo { border-color: #bfe3cb; background: #f4fbf6; }
+.cb-rec { margin: 4px 0 10px; padding-left: 18px; display: grid; gap: 3px; }
+.cb-calif select { min-height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 0 6px; font: inherit; background: #fff; }
+.cb-drop { border: 2px dashed #b9c3d3; border-radius: 10px; padding: 18px; text-align: center; background: #fafbfd; cursor: pointer; display: block; }
+.cb-drop input { display: none; }

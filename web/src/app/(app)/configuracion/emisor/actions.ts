@@ -24,6 +24,7 @@ function datosForm(form: FormData) {
     id_impuesto_iva_actual: entero(form.get('id_impuesto_iva_actual')) ?? 101,
     adicionales_comprobantes: texto(form.get('adicionales_comprobantes')) || null,
     control_inventario: form.get('control_inventario') === 'on',
+    agente_retencion: form.get('agente_retencion') === 'on',
   };
 }
 

@@ -5,12 +5,13 @@ import { sql } from '@/lib/db';
 import { Cabecera } from '@/components/ui';
 import { money, fecha } from '@/lib/formato';
 import { BotonAnular } from '../Formularios';
+import { AvisoRetencion } from './AvisoRetencion';
 
 export default async function VerCompra({ params }: { params: Promise<{ id: string }> }) {
   const s = await requerirEmisor();
   const id = Number((await params).id) || 0;
-  const [c] = await sql<{ fecha: Date; numero: string; clave: string | null; proveedor: string; ruc: string; total_sin_impuestos: number; total_descuento: number; total: number; estado: number; bodega: string; id_cliente: number }[]>`
-    select x.fecha, x.numero, x.clave, c.nombre_cliente proveedor, c.identificacion ruc, x.total_sin_impuestos, x.total_descuento, x.total, x.estado, b.nombre bodega, x.id_cliente
+  const [c] = await sql<{ fecha: Date; numero: string; clave: string | null; proveedor: string; ruc: string; total_sin_impuestos: number; total_descuento: number; total: number; estado: number; bodega: string; id_cliente: number; ret_decision: string | null; id_retencion: number | null }[]>`
+    select x.fecha, x.numero, x.clave, c.nombre_cliente proveedor, c.identificacion ruc, x.total_sin_impuestos, x.total_descuento, x.total, x.estado, b.nombre bodega, x.id_cliente, x.ret_decision, x.id_retencion
     from compra x join clientes c on c.id = x.id_cliente left join bodegas b on b.id = x.id_bodega where x.id = ${id} and x.id_emisor = ${s.emisorId}`;
   if (!c) notFound();
   const det = await sql<{ id: number; codigo: string; descripcion: string; cantidad: number; precio: number; descuento: number; precio_sin_impuestos: number; iva: number }[]>`
@@ -23,6 +24,7 @@ export default async function VerCompra({ params }: { params: Promise<{ id: stri
       <Cabecera titulo={`Compra ${c.numero}`} sub={<>{c.proveedor} · {fecha(c.fecha)} · bodega {c.bodega}{c.estado === 8 && <> · <span className="badge e8">Anulada</span></>}</>}>
         <Link className="btn solo-escritorio" href="/compras">Volver</Link>
       </Cabecera>
+      {c.estado !== 8 && /^\d{13}$/.test(c.ruc) && <AvisoRetencion e={s.emisorId} idCompra={id} idCliente={c.id_cliente} numeroCompra={c.numero} ruc={c.ruc} fecha={c.fecha} decision={c.ret_decision} idRetencion={c.id_retencion} />}
       <div className="grid c2">
         <div className="card">
           <dl className="datos">
