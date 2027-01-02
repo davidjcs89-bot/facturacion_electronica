@@ -85,6 +85,7 @@ function EditorCompra({ archivo, bodegas, ivas, onGuardada }: { archivo: Archivo
   const [bodega, setBodega] = useState(bodegas[0]?.id ?? 0);
   const [margen, setMargen] = useState('40');
   const [actualizar, setActualizar] = useState(false);
+  const [porPagar, setPorPagar] = useState(false);
   const [error, setError] = useState('');
   const [guardando, empezar] = useTransition();
   const pct = (id: number) => ivas.find((i) => i.id === id)?.porcentaje ?? 0;
@@ -116,7 +117,7 @@ function EditorCompra({ archivo, bodegas, ivas, onGuardada }: { archivo: Archivo
     setError('');
     empezar(async () => {
       const r = await guardarCompra({
-        claveAcceso: f.claveAcceso, numero, fecha, ruc: f.ruc, razonSocial: proveedor, dirMatriz: f.dirMatriz, bodega, actualizarExistentes: actualizar,
+        claveAcceso: f.claveAcceso, numero, fecha, ruc: f.ruc, razonSocial: proveedor, dirMatriz: f.dirMatriz, bodega, actualizarExistentes: actualizar, porPagar,
         lineas: lineas.map(({ codigoProveedor, descripcion, cantidad, costo, descuento, ivaId, idProducto, codigoNuevo, precioVenta }) =>
           ({ codigoProveedor, descripcion, cantidad, costo, descuento, ivaId, idProducto, codigoNuevo, precioVenta })),
       });
@@ -135,6 +136,8 @@ function EditorCompra({ archivo, bodegas, ivas, onGuardada }: { archivo: Archivo
         <div className="campo"><label>Precio de venta de los nuevos</label><select value={margen} onChange={(e) => setMargen(e.target.value)}>{MARGENES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
         <div className="campo ancho check"><input type="checkbox" id="act" checked={actualizar} onChange={(e) => setActualizar(e.target.checked)} />
           <label htmlFor="act">Cambiar también el precio de venta de los artículos que ya tengo (el costo se actualiza siempre)</label></div>
+        <div className="campo ancho check"><input type="checkbox" id="pp" checked={porPagar} onChange={(e) => setPorPagar(e.target.checked)} />
+          <label htmlFor="pp">Queda por pagar al proveedor (aparece en Contabilidad › Por pagar)</label></div>
       </div>
 
       <div className="xml-lineas">

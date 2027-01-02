@@ -54,8 +54,8 @@ export async function guardarCompraManual(_p: EstadoForm, form: FormData): Promi
         return { l, p, base, v };
       });
       const [c] = await tx<{ id: number }[]>`
-        insert into compra (id_emisor, fecha, numero, clave, id_cliente, total_sin_impuestos, total_descuento, total, estado, id_bodega)
-        values (${s.emisorId}, ${fecha}::timestamp, ${numero.slice(0, 20)}, ${texto(form.get('clave')) || null}, ${prov}, ${r2(sub)}, 0, ${r2(sub + iva)}, 1, ${bodega})
+        insert into compra (id_emisor, fecha, numero, clave, id_cliente, total_sin_impuestos, total_descuento, total, estado, id_bodega, total_iva, por_pagar)
+        values (${s.emisorId}, ${fecha}::timestamp, ${numero.slice(0, 20)}, ${texto(form.get('clave')) || null}, ${prov}, ${r2(sub)}, 0, ${r2(sub + iva)}, 1, ${bodega}, ${r2(iva)}, ${form.get('por_pagar') === 'on'})
         returning id`;
       for (const [cod, g] of grupos) {
         await tx`insert into impuestos_compra (id_compra, codigo, codigo_porcentaje, base_imponible, valor) values (${c.id}, '2', ${cod}, ${r2(g.base)}, ${r2(g.valor)})`;

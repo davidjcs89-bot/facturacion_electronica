@@ -278,7 +278,7 @@ export function PagosFactura({ id, formas, tiempos, pagos, pendiente }: {
         {/* Valor, plazo y tiempo quedan contraidos: el valor ya viene con lo que falta por pagar */}
         <div className="filtros" style={{ marginTop: 10, marginBottom: 0, display: masPago ? undefined : 'none' }}>
           <div className="campo" style={{ minWidth: 100, flex: 1 }}><label>Valor</label><input name="valor" type="number" step="0.01" min="0" key={pendiente} defaultValue={pendiente > 0 ? pendiente.toFixed(2) : ''} /></div>
-          <div className="campo" style={{ minWidth: 70, flex: 1 }}><label>Plazo</label><input name="plazo" type="number" min="0" /></div>
+          <div className="campo" style={{ minWidth: 70, flex: 1 }}><label>Plazo (venta a crédito)</label><input name="plazo" type="number" min="0" /></div>
           <div className="campo" style={{ minWidth: 100, flex: 1 }}><label>Tiempo</label><select name="timpo">{tiempos.map((t) => <option key={t}>{t}</option>)}</select></div>
         </div>
         <div className="acciones" style={{ justifyContent: 'space-between', marginTop: 10 }}>
