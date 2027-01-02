@@ -954,3 +954,5 @@ tr.anulada td { opacity: .55; }
   .cb-elegir select { max-width: 100%; flex: 1; }
   .cb-elegir { width: 100%; }
 }
+.cb-chk { padding: 5px 0; font-size: 13.5px; border-bottom: 1px solid #f1f3f7; }
+.cb-chk:last-child { border-bottom: 0; }
