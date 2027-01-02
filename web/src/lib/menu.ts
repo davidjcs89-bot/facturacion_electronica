@@ -85,6 +85,15 @@ export const MENU: GrupoMenu[] = [
     ],
   },
   {
+    titulo: 'Declaraciones',
+    requiereEmisor: true,
+    items: [
+      { href: '/declaraciones/iva', texto: 'IVA (104)' },
+      { href: '/declaraciones/retenciones', texto: 'Retenciones (103)' },
+      { href: '/declaraciones/ats', texto: 'ATS' },
+    ],
+  },
+  {
     titulo: 'Configuración',
     requiereEmisor: true,
     items: [

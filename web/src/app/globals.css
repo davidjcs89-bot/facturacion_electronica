@@ -930,3 +930,8 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .cb-asignar { display: flex; gap: 6px; align-items: center; }
 .cb-asignar select { max-width: 220px; min-height: 34px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 12.5px; }
 tr.anulada td { opacity: .55; }
+/* ===== Declaraciones ===== */
+.cb-filtros-decl { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+.cb-decl tr.cb-sec td { background: #f3f5f9; font-weight: 700; color: #3a4456; }
+.cb-cas { font-weight: 700; color: var(--primary); white-space: nowrap; }
+@media (max-width: 860px) { .cb-filtros-decl { grid-template-columns: 1fr 1fr; } .cb-filtros-decl .campo:first-of-type { grid-column: 1 / -1; } }
