@@ -43,6 +43,8 @@ export async function guardarEmisor(_p: Estado, form: FormData): Promise<Estado>
   const d = datosForm(form);
   const err = validar(d);
   if (err) return { mensaje: err };
+  const [otro] = await sql`select 1 from emisor where trim(ruc) = ${d.ruc} and id <> ${s.emisorId} limit 1`;
+  if (otro) return { mensaje: `El RUC ${d.ruc} ya pertenece a otra empresa del sistema.` };
   await sql`update emisor set ${sql(d)}, fecha_modificacion = now() at time zone 'America/Guayaquil' where id = ${s.emisorId}`;
   revalidatePath('/', 'layout');
   return { ok: true, mensaje: 'Datos del emisor guardados' };
@@ -55,8 +57,22 @@ export async function crearEmisor(_p: Estado, form: FormData): Promise<Estado> {
   const d = datosForm(form);
   const err = validar(d);
   if (err) return { mensaje: err };
+  // RUC ya registrado: no se crea un emisor repetido (ni un nuevo periodo de prueba); se avisa al administrador
+  const [ya] = await sql<{ id: number; razon_social: string }[]>`select id, razon_social from emisor where trim(ruc) = ${d.ruc} limit 1`;
+  if (ya) {
+    await avisarRucRepetido(s.uid, d.ruc, ya.id, ya.razon_social).catch(() => undefined);
+    return { mensaje: `El RUC ${d.ruc} ya está registrado en el sistema. Escríbanos por WhatsApp al +593 99 385 8433 y le damos acceso a esa empresa. Ya le avisamos al administrador.` };
+  }
+  // RUC de una empresa borrada por falta de uso: se registra de nuevo, pero sin días de prueba gratis
+  const [borrado] = await sql`select 1 from ruc_borrado where ruc = ${d.ruc}`;
   const [e] = await sql<{ id: number }[]>`
     insert into emisor ${sql({ ...d, contrasena: '', estado: 1 })} returning id`;
+  if (borrado) {
+    await sql`insert into emisor_habilitacion (id_emisor, fecha_desde, fecha_hasta)
+      values (${e.id}, now() at time zone 'America/Guayaquil', ((now() at time zone 'America/Guayaquil')::date - 1)::timestamp + interval '23 hours 59 minutes')`;
+    await guardarSesion({ ...s, emisorId: e.id });
+    redirect('/configuracion/suscripcion');
+  }
   // Período de prueba configurable (Administración › Configuración del sistema)
   const { configSuscripcion } = await import('@/lib/suscripcion');
   const cfg = await configSuscripcion();
@@ -160,4 +176,20 @@ export async function guardarContacto(_p: Estado, form: FormData): Promise<Estad
   revalidatePath('/configuracion/emisor');
   revalidatePath('/');
   return { ok: true, mensaje: 'Datos de contacto guardados' };
+}
+
+/** Correo al administrador: alguien intentó registrar un RUC que ya existe */
+async function avisarRucRepetido(uid: number, ruc: string, idEmisor: number, razon: string) {
+  const [u] = await sql<{ nombre_usuario: string; nombre: string | null; apellido: string | null; correo: string | null; telefono: string | null }[]>`
+    select nombre_usuario, nombre, apellido, correo, null::text telefono from usuario where id = ${uid}`;
+  const admins = await sql<{ correo: string }[]>`select distinct lower(correo) correo from usuario where id_rol = 1 and estado = 1 and coalesce(correo, '') <> ''`;
+  const { enviarCorreo, registrarLog } = await import('@/lib/correo');
+  const quien = `${u?.nombre_usuario ?? uid}${u?.nombre ? ` (${[u.nombre, u.apellido].filter(Boolean).join(' ')})` : ''}${u?.correo ? ` · ${u.correo}` : ''}`;
+  await registrarLog(`RUC repetido: el usuario ${quien} intentó registrar el RUC ${ruc}, que ya es del emisor ${idEmisor} ${razon}`);
+  const esc = (t: string) => t.replace(/[<>&]/g, '');
+  for (const a of admins) {
+    await enviarCorreo(a.correo, `RUC ya registrado: ${ruc}`,
+      `<p>El usuario <strong>${esc(quien)}</strong> intentó registrar el RUC <strong>${esc(ruc)}</strong>, que ya es de la empresa <strong>${esc(razon)}</strong> (emisor ${idEmisor}).</p>` +
+      `<p>Si corresponde, vincúlelo a esa empresa desde Administración › Usuarios.</p>`).catch(() => undefined);
+  }
 }
