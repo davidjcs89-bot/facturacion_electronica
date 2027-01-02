@@ -32,6 +32,7 @@ export function FormEmisor({ emisor, ivas, nuevo }: { emisor: Emisor; ivas: { id
         <div className="campo"><label>N.º contribuyente especial</label><input name="numero_con_especial" defaultValue={v('numero_con_especial')} maxLength={13} /></div>
         <div className="campo check"><input type="checkbox" id="oc" name="obligado_conta" defaultChecked={b('obligado_conta')} /><label htmlFor="oc">Obligado a llevar contabilidad</label></div>
         <div className="campo check"><input type="checkbox" id="ce" name="cintirbuyente_especial" defaultChecked={b('cintirbuyente_especial')} /><label htmlFor="ce">Contribuyente especial</label></div>
+        <div className="campo check"><input type="checkbox" id="ar" name="agente_retencion" defaultChecked={b('agente_retencion')} /><label htmlFor="ar">Agente de retención (la app sugiere retenciones en las compras)</label></div>
         <div className="campo check"><input type="checkbox" id="ci" name="control_inventario" defaultChecked={b('control_inventario')} /><label htmlFor="ci">Control de inventario</label></div>
         <div className="campo ancho"><label>Texto adicional en comprobantes</label><textarea name="adicionales_comprobantes" defaultValue={v('adicionales_comprobantes') as string} rows={2} /></div>
       </div>

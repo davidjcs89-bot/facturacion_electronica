@@ -117,7 +117,7 @@ function EditorCompra({ archivo, bodegas, ivas, onGuardada }: { archivo: Archivo
     setError('');
     empezar(async () => {
       const r = await guardarCompra({
-        claveAcceso: f.claveAcceso, numero, fecha, ruc: f.ruc, razonSocial: proveedor, dirMatriz: f.dirMatriz, bodega, actualizarExistentes: actualizar, porPagar,
+        claveAcceso: f.claveAcceso, numero, fecha, ruc: f.ruc, razonSocial: proveedor, dirMatriz: f.dirMatriz, bodega, actualizarExistentes: actualizar, porPagar, sri: { especial: f.contribuyenteEspecial ?? "", agente: f.agenteRetencion ?? "", rimpe: f.contribuyenteRimpe ?? "" },
         lineas: lineas.map(({ codigoProveedor, descripcion, cantidad, costo, descuento, ivaId, idProducto, codigoNuevo, precioVenta }) =>
           ({ codigoProveedor, descripcion, cantidad, costo, descuento, ivaId, idProducto, codigoNuevo, precioVenta })),
       });

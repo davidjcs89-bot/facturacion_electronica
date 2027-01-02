@@ -8,6 +8,7 @@ export type DetalleXml = {
 export type FacturaProveedor = {
   ruc: string; razonSocial: string; dirMatriz: string; claveAcceso: string; numero: string; fechaEmision: string; // yyyy-mm-dd
   identificacionComprador: string; razonSocialComprador: string;
+  contribuyenteEspecial: string; agenteRetencion: string; contribuyenteRimpe: string;
   totalSinImpuestos: number; totalDescuento: number; total: number; impuestos: ImpuestoXml[]; detalles: DetalleXml[];
 };
 
@@ -49,6 +50,9 @@ export function leerFacturaProveedor(contenido: string): FacturaProveedor {
     fechaEmision: a && m && d ? `${a}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` : '',
     identificacionComprador: txt(inf.identificacionComprador),
     razonSocialComprador: txt(inf.razonSocialComprador),
+    contribuyenteEspecial: txt(inf.contribuyenteEspecial),
+    agenteRetencion: txt(it.agenteRetencion),
+    contribuyenteRimpe: txt(it.contribuyenteRimpe),
     totalSinImpuestos: num(inf.totalSinImpuestos),
     totalDescuento: num(inf.totalDescuento),
     total: num(inf.importeTotal),

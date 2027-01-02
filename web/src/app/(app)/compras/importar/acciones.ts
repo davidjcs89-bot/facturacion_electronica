@@ -93,6 +93,7 @@ export type LineaCompra = {
 export type CompraEditada = {
   claveAcceso: string; numero: string; fecha: string; ruc: string; razonSocial: string; dirMatriz: string;
   bodega: number; actualizarExistentes: boolean; porPagar?: boolean; lineas: LineaCompra[];
+  sri?: { especial: string; agente: string; rimpe: string };
 };
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -205,6 +206,10 @@ export async function guardarCompra(c: CompraEditada): Promise<{ ok?: boolean; i
       }
       return cp.id;
     });
+    if (c.sri) {
+      const { guardarDesdeXml } = await import('@/lib/calificacion');
+      await guardarDesdeXml(c.ruc, c.razonSocial, c.sri, `XML de la compra ${numero}`).catch(() => undefined);
+    }
     revalidatePath('/compras');
     return { ok: true, id, mensaje: 'Compra guardada e ingresada al inventario' };
   } catch (err) {
