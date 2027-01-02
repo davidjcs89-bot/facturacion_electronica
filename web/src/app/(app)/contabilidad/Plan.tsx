@@ -70,7 +70,9 @@ export function PlanCuentas({ cuentas }: { cuentas: Cuenta[] }) {
 
 function NuevaSub({ padre, onCerrar, onCreada }: { padre: Cuenta; onCerrar: () => void; onCreada: () => void }) {
   const [r, accion, pend] = useActionState<Estado, FormData>(crearSubcuenta, {});
-  useEffect(() => { if (r.ok) { onCreada(); const x = setTimeout(onCerrar, 600); return () => clearTimeout(x); } }, [r, onCerrar, onCreada]);
+  // Solo cuando llega una respuesta nueva (no en cada redibujo)
+  useEffect(() => { if (r.ok) { onCreada(); const x = setTimeout(onCerrar, 700); return () => clearTimeout(x); } }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const f = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar(); window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [onCerrar]);
   return (
     <div className="excel-fondo" onClick={onCerrar}>
       <section className="excel-ventana cb-ventana" role="dialog" aria-label="Nueva subcuenta" onClick={(e) => e.stopPropagation()}>

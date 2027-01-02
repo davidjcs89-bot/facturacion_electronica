@@ -30,7 +30,7 @@ export default async function ContabilidadEmpresas({ searchParams }: { searchPar
         {lista.length === 0 ? <Vacio>Nada aquí.</Vacio> : lista.map((x) => (
           <div key={x.id} className="cb-mov cb-emi">
             <div><b>{x.nombre}</b> <span className={`cb-cat ${ESTADO[x.estado]?.[1] ?? ''}`}>{ESTADO[x.estado]?.[0] ?? x.estado}</span>
-              <div className="muted chico">RUC {x.ruc ?? '—'}{x.fecha ? ` · ${x.estado === 1 ? 'solicitó' : 'cambio'} el ${x.fecha}` : ''}</div>
+              <div className="muted chico">RUC {x.ruc ?? '—'}{x.fecha ? ` · ${x.estado === 1 ? 'solicitó' : 'último cambio'} el ${x.fecha}` : ''}</div>
               {x.estado === 1 && x.comentario && <div className="chico">«{x.comentario}»</div>}
               {x.estado === 3 && x.motivo && <div className="chico muted">Motivo: {x.motivo}</div>}
             </div>
