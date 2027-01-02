@@ -13,6 +13,7 @@ import { Totales } from '@/components/comprobante/Totales';
 import { Fragment } from 'react';
 import { money, money3, fecha, fechaHora } from '@/lib/formato';
 import { ESTADO } from '@/lib/constantes';
+import { RegistrarRecibida } from '../../retenciones-recibidas/Registrar';
 
 export default async function VerFactura({ params }: { params: Promise<{ id: string }> }) {
   const s = await requerirEmisor();
@@ -32,6 +33,8 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
   const autorizada = f.estado === ESTADO.AUTORIZADO && f.clave_de_acceso?.length === 49;
   const correoXml = autorizada ? await correoAutorizado(1, id) : null;
   const ambiente = amb?.a === '1' ? 'Pruebas' : amb?.a === '2' ? 'Producción' : null;
+  const recibidas = await sql<{ id: number; numero: string; fecha: string; renta: number; iva: number }[]>`
+    select id, numero, to_char(fecha, 'DD/MM/YYYY') fecha, renta::float renta, iva::float iva from retencion_recibida where id_factura = ${f.id} and not anulada order by id`;
   return (
     <>
       <Cabecera titulo={`Factura ${f.numero || `borrador #${f.id}`}`} sub={<>Emitida el {fecha(f.fecha_emision)} · <Estado id={f.estado} />{ambiente && <> · <span className={`badge ${ambiente === 'Pruebas' ? 'pruebas' : 'produccion'}`}>{ambiente}</span></>}</>}>
@@ -103,6 +106,14 @@ export default async function VerFactura({ params }: { params: Promise<{ id: str
             <div className="card">
               <h2>Formas de pago</h2>
               {pagos.map((p) => <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{p.descripcion}{p.plazo ? ` · ${p.plazo} ${p.timpo?.toLowerCase()}` : ''}</span><strong>{money(p.valor)}</strong></div>)}
+            </div>
+          )}
+          {f.estado === ESTADO.AUTORIZADO && (
+            <div className="card">
+              <h2>Retenciones recibidas</h2>
+              {recibidas.length === 0 ? <p className="muted chico" style={{ marginTop: 0 }}>Ninguna. Si el cliente le hizo una retención, regístrela aquí.</p>
+                : recibidas.map((r) => <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{r.numero} · {r.fecha}</span><strong>{money(r.renta + r.iva)}</strong></div>)}
+              <div style={{ marginTop: 8 }}><RegistrarRecibida idFactura={f.id} primario={recibidas.length === 0} /></div>
             </div>
           )}
           {adicionales.length > 0 && (
