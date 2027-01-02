@@ -25,6 +25,8 @@ export const CUENTAS_AUTO: { clave: string; texto: string; codigo: string }[] = 
   { clave: 'caja', texto: 'Efectivo (caja)', codigo: '1010101' },
   { clave: 'bancos', texto: 'Transferencias, tarjetas y cheques (bancos)', codigo: '1010103' },
   { clave: 'propinas', texto: 'Propinas por pagar', codigo: '2010707' },
+  { clave: 'ret_renta_recibida', texto: 'Retenciones de renta que me hicieron (crédito tributario)', codigo: '1010502' },
+  { clave: 'ret_iva_recibida', texto: 'Retenciones de IVA que me hicieron (crédito tributario)', codigo: '1010501' },
 ];
 type Claves = Record<string, string>;
 
@@ -63,6 +65,8 @@ export async function sincronizar(e: number): Promise<number> {
       or (a.origen = 'gasto' and not exists (select 1 from gasto g where g.id = a.id_origen and g.id_emisor = ${e} and not g.anulado and g.valor = a.huella and g.fecha >= ${desde}::date))
       or (a.origen = 'cobro' and not exists (select 1 from cobro x where x.id = a.id_origen and x.id_emisor = ${e} and x.valor = a.huella and x.fecha >= ${desde}::date))
       or (a.origen = 'pago' and not exists (select 1 from pago x where x.id = a.id_origen and x.id_emisor = ${e} and x.valor = a.huella and x.fecha >= ${desde}::date))
+      or (a.origen = 'retencion_recibida' and not exists (select 1 from retencion_recibida x where x.id = a.id_origen and x.id_emisor = ${e} and not x.anulada
+            and x.renta + x.iva = a.huella and x.fecha >= ${desde}::date))
       or (a.origen = 'pago_contado' and not exists (select 1 from compra x where x.id = a.id_origen and x.id_emisor = ${e} and x.estado <> 8 and not x.por_pagar and x.fecha >= ${desde}::date))
     )`;
     const nuevos: Nuevo[] = [];
@@ -173,6 +177,22 @@ export async function sincronizar(e: number): Promise<number> {
     for (const x of pagos) nuevos.push({ fecha: x.fecha, origen: 'pago', id_origen: x.id, concepto: `Pago ${x.detalle}`, huella: x.valor, lineas: [
       { codigo: c.proveedores, debe: x.valor, haber: 0 }, { codigo: porForma(c, x.forma), debe: 0, haber: x.valor },
     ] });
+
+    // 7) Retenciones que me hicieron: crédito tributario; baja al cliente (crédito) o corrige lo que entró al banco/caja (contado)
+    const recibidas = await tx<{ id: number; fecha: string; numero: string; agente: string | null; renta: number; iva: number; credito: number; caja: number }[]>`
+      select x.id, to_char(x.fecha, 'YYYY-MM-DD') fecha, x.numero, coalesce(c.nombre_cliente, x.nombre_agente) agente, x.renta::float renta, x.iva::float iva,
+        coalesce((select sum(d.valor) from detalle_pago_factura d where d.id_factura = x.id_factura and coalesce(d.plazo, 0) > 0), 0)::float credito,
+        coalesce((select sum(d.valor) from detalle_pago_factura d join formas_de_pago fp on fp.id = d.id_form_pago
+          where d.id_factura = x.id_factura and coalesce(d.plazo, 0) = 0 and fp.codigo = '01'), 0)::float caja
+      from retencion_recibida x left join clientes c on c.id = x.id_cliente
+      where x.id_emisor = ${e} and not x.anulada and x.fecha >= ${desde}::date and ${falta('retencion_recibida', 'x')}`;
+    for (const x of recibidas) {
+      const t = r2(x.renta + x.iva);
+      const contra = x.credito > 0 ? c.clientes : x.caja > 0 ? c.caja : c.bancos;
+      nuevos.push({ fecha: x.fecha, origen: 'retencion_recibida', id_origen: x.id, concepto: `Retención recibida ${x.numero} ${x.agente ?? ''}`.trim(), huella: t, lineas: [
+        { codigo: c.ret_renta_recibida, debe: x.renta, haber: 0, detalle: 'Renta' }, { codigo: c.ret_iva_recibida, debe: x.iva, haber: 0, detalle: 'IVA' }, { codigo: contra, debe: 0, haber: t },
+      ] });
+    }
 
     if (!nuevos.length) return 0;
     nuevos.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id_origen - b.id_origen);

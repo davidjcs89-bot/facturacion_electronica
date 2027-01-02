@@ -70,7 +70,8 @@ export async function registrarCobro(_p: Estado, form: FormData): Promise<Estado
   if (!ISO.test(fecha) || !FORMAS.includes(forma)) return { mensaje: 'Revise la fecha y la forma de cobro' };
   const [f] = await sql<{ saldo: number }[]>`
     select ((select coalesce(sum(valor), 0) from detalle_pago_factura where id_factura = f.id and coalesce(plazo, 0) > 0)
-      - (select coalesce(sum(valor), 0) from cobro where id_factura = f.id))::float saldo
+      - (select coalesce(sum(valor), 0) from cobro where id_factura = f.id)
+      - (select coalesce(sum(renta + iva), 0) from retencion_recibida r where r.id_factura = f.id and not r.anulada))::float saldo
     from factura f where f.id = ${factura} and f.id_emisor = ${s.emisorId} and f.estado = 6`;
   if (!f) return { mensaje: 'Factura no válida' };
   if (valor > f.saldo + 0.004) return { mensaje: `El cobro supera el saldo ($${f.saldo.toFixed(2)})` };

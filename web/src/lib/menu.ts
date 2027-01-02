@@ -75,12 +75,23 @@ export const MENU: GrupoMenu[] = [
       { href: '/contabilidad?t=gastos', texto: 'Gastos' },
       { href: '/contabilidad?t=cobrar', texto: 'Por cobrar' },
       { href: '/contabilidad?t=pagar', texto: 'Por pagar' },
+      { href: '/retenciones-recibidas', texto: 'Retenciones recibidas' },
+      { href: '/conciliacion', texto: 'Conciliación bancaria' },
       { href: '/contabilidad/diario', texto: 'Diario' },
       { href: '/contabilidad/mayor', texto: 'Mayor' },
       { href: '/contabilidad/balance', texto: 'Balance de comprobación' },
       { href: '/contabilidad/estados', texto: 'Estados financieros' },
       { href: '/contabilidad?t=plan', texto: 'Plan de cuentas' },
       { href: '/contabilidad/cuentas', texto: 'Cuentas de los asientos' },
+    ],
+  },
+  {
+    titulo: 'Declaraciones',
+    requiereEmisor: true,
+    items: [
+      { href: '/declaraciones/iva', texto: 'IVA (104)' },
+      { href: '/declaraciones/retenciones', texto: 'Retenciones (103)' },
+      { href: '/declaraciones/ats', texto: 'ATS' },
     ],
   },
   {

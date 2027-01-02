@@ -58,10 +58,10 @@ export async function porCobrar(e: number): Promise<Cobrar[]> {
         and f.fecha_emision >= ${INICIO_COBROS}::date
       group by f.id, f.numero, c.nombre_cliente, f.fecha_emision)
     select f.id, f.numero, f.cliente, to_char(f.fecha, 'DD/MM/YYYY') fecha, f.credito,
-      coalesce((select sum(valor) from cobro where id_factura = f.id), 0)::float cobrado,
-      (f.credito - coalesce((select sum(valor) from cobro where id_factura = f.id), 0))::float saldo,
+      ((select coalesce(sum(valor), 0) from cobro where id_factura = f.id) + (select coalesce(sum(renta + iva), 0) from retencion_recibida r where r.id_factura = f.id and not r.anulada))::float cobrado,
+      (f.credito - ((select coalesce(sum(valor), 0) from cobro where id_factura = f.id) + (select coalesce(sum(renta + iva), 0) from retencion_recibida r where r.id_factura = f.id and not r.anulada)))::float saldo,
       to_char(f.vence, 'DD/MM/YYYY') vence, greatest((current_date - f.vence), 0)::int vencida
-    from f where f.credito > 0 and f.credito - coalesce((select sum(valor) from cobro where id_factura = f.id), 0) > 0.004
+    from f where f.credito > 0 and f.credito - ((select coalesce(sum(valor), 0) from cobro where id_factura = f.id) + (select coalesce(sum(renta + iva), 0) from retencion_recibida r where r.id_factura = f.id and not r.anulada)) > 0.004
     order by f.vence`;
 }
 

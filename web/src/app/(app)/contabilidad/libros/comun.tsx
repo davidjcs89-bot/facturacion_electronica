@@ -34,5 +34,5 @@ export async function conContabilidad() {
 export const $ = (n: number) => (n ? n.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 export const ORIGENES: Record<string, [string, string]> = {
   factura: ['Factura', 'cb-o-fac'], nota_credito: ['Nota de crédito', 'cb-o-fac'], compra: ['Compra', 'cb-o-com'], pago_contado: ['Pago contado', 'cb-o-com'],
-  retencion: ['Retención', 'cb-o-ret'], gasto: ['Gasto', 'cb-o-gas'], cobro: ['Cobro', 'cb-o-cob'], pago: ['Pago', 'cb-o-com'], manual: ['Manual', 'cb-o-man'],
+  retencion: ['Retención', 'cb-o-ret'], gasto: ['Gasto', 'cb-o-gas'], cobro: ['Cobro', 'cb-o-cob'], pago: ['Pago', 'cb-o-com'], retencion_recibida: ['Retención recibida', 'cb-o-ret'], manual: ['Manual', 'cb-o-man'],
 };
