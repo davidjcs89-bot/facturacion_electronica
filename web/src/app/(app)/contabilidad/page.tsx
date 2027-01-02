@@ -3,18 +3,26 @@ import { requerirEmisor } from '@/lib/auth';
 import { leerParams, type SP } from '@/lib/params';
 import { Cabecera, Vacio } from '@/components/ui';
 import { money, hoyEcuadorISO } from '@/lib/formato';
-import { resumen, porCobrar, porPagar, listaGastos, categorias, anual, INICIO_COBROS } from '@/lib/contabilidad';
+import { resumen, porCobrar, porPagar, listaGastos, categorias, anual, INICIO_COBROS, estadoContabilidad, planCuentas, cuentasDeCategorias, CONT } from '@/lib/contabilidad';
 import { MESES, MESES_CORTOS, aniosConVentas, variacion } from '@/lib/reportes';
 import { NuevoGasto, RegistrarCobro, RegistrarPago } from './Ventanas';
 import { anularGasto } from './actions';
+import { PlanCuentas, CuentasCategorias, Solicitud } from './Plan';
 
-const TABS = [['resumen', 'Resumen'], ['gastos', 'Gastos'], ['cobrar', 'Por cobrar'], ['pagar', 'Por pagar'], ['anual', 'Reporte anual']] as const;
+const TABS = [['resumen', 'Resumen'], ['gastos', 'Gastos'], ['cobrar', 'Por cobrar'], ['pagar', 'Por pagar'], ['anual', 'Reporte anual'], ['plan', 'Plan de cuentas']] as const;
 const $ = (n: number) => `$${money(n)}`;
 const ultimo = (a: number, m: number) => new Date(Date.UTC(a, m, 0)).getUTCDate();
 
 export default async function Contabilidad({ searchParams }: { searchParams: SP }) {
   const s = await requerirEmisor();
   const e = s.emisorId;
+  const est = await estadoContabilidad(e);
+  if (est.estado !== CONT.ACTIVA) return (
+    <>
+      <Cabecera titulo="Contabilidad" sub="Ingresos y gastos, por cobrar, por pagar y plan de cuentas" />
+      <Solicitud estado={est.estado} fecha={est.fecha} motivo={est.motivo} />
+    </>
+  );
   const p = await leerParams(searchParams);
   const t = (TABS.find(([k]) => k === p.t)?.[0] ?? 'resumen') as (typeof TABS)[number][0];
   const hoy = hoyEcuadorISO();
@@ -23,7 +31,7 @@ export default async function Contabilidad({ searchParams }: { searchParams: SP 
   const mes = Number(p.m) || (anio === ha ? hm : 12);
   return (
     <>
-      <Cabecera titulo="Ingresos y gastos" sub="Su registro para el SRI: RIMPE y personas no obligadas a llevar contabilidad">
+      <Cabecera titulo={t === 'plan' ? 'Plan de cuentas' : 'Ingresos y gastos'} sub="Registro de ingresos, gastos, cobros y pagos de la empresa">
         {t === 'gastos' && <NuevoGasto categorias={await categorias(e)} />}
       </Cabecera>
       <nav className="cb-tabs">
@@ -34,6 +42,7 @@ export default async function Contabilidad({ searchParams }: { searchParams: SP 
       {t === 'cobrar' && <Cobrar e={e} />}
       {t === 'pagar' && <Pagar e={e} />}
       {t === 'anual' && <Anual e={e} anio={anio} hoy={hoy} />}
+      {t === 'plan' && <Plan e={e} />}
     </>
   );
 }
@@ -175,6 +184,17 @@ async function Anual({ e, anio, hoy }: { e: number; anio: number; hoy: string })
           <tr className="rep-total"><td>Total {anio}</td><td className="num">{$(ti)}</td><td className="num">{$(tg)}</td><td className="num">{$(ti - tg)}</td></tr>
         </tbody></table></div></div>
       <p className="muted chico">Base para la declaración anual del impuesto a la renta o del RIMPE{anio === Number(hoy.slice(0, 4)) ? ' (año en curso)' : ''}. Revísela con su contador.</p>
+    </>
+  );
+}
+
+async function Plan({ e }: { e: number }) {
+  const [cuentas, cats] = await Promise.all([planCuentas(e), cuentasDeCategorias(e)]);
+  return (
+    <>
+      <div className="alerta info">Base: plan de cuentas de la <b>Superintendencia de Compañías, Valores y Seguros</b> (archivo oficial del 20/01/2023, {cuentas.filter((c) => !c.propia).length} cuentas). Puede agregar subcuentas propias debajo de cualquier cuenta.</div>
+      <PlanCuentas cuentas={cuentas} />
+      <CuentasCategorias filas={cats} cuentas={cuentas} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requerirSesion, ROL_ADMIN_SISTEMA } from '@/lib/auth';
 import { emisorResumen } from '@/lib/emisor';
-import { MENU } from '@/lib/menu';
+import { MENU, menuPara } from '@/lib/menu';
 import { cerrarSesion } from '../../login/actions';
 import { contarRevision } from '@/lib/revision';
 import { GruposMas } from './GruposMas';
@@ -13,7 +13,7 @@ export default async function MasPage() {
   const s = await requerirSesion();
   const emisor = await emisorResumen(s.emisorId);
   const esAdmin = s.rol === ROL_ADMIN_SISTEMA;
-  const grupos = MENU.filter((g) => (g.soloAdminSistema ? esAdmin : true)).filter((g) => (g.requiereEmisor ? !!emisor : true));
+  const grupos = MENU.filter((g) => (g.soloAdminSistema ? esAdmin : true)).filter((g) => (g.requiereEmisor ? !!emisor : true)).map((g) => menuPara(g, emisor?.cont_estado === 2));
   const nombre = s.nombre || s.usuario;
   const rev = emisor && s.emisorId ? await contarRevision(s.emisorId) : { comprobantes: 0, productos: 0 };
   const iniciales = String(nombre).split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();

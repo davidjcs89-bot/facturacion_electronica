@@ -1,5 +1,11 @@
 export type ItemMenu = { href: string; texto: string };
-export type GrupoMenu = { titulo: string; items: ItemMenu[]; soloAdminSistema?: boolean; requiereEmisor?: boolean };
+export type GrupoMenu = { titulo: string; items: ItemMenu[]; soloAdminSistema?: boolean; requiereEmisor?: boolean; contabilidad?: boolean };
+
+/** Sin contabilidad activada, el grupo Contabilidad solo muestra la solicitud */
+export const SOLICITAR_CONTABILIDAD: ItemMenu[] = [{ href: '/contabilidad', texto: 'Solicitar activación' }];
+export function menuPara(g: GrupoMenu, contabilidadActiva: boolean): GrupoMenu {
+  return g.contabilidad && !contabilidadActiva ? { ...g, items: SOLICITAR_CONTABILIDAD } : g;
+}
 
 export const MENU: GrupoMenu[] = [
   {
@@ -63,11 +69,13 @@ export const MENU: GrupoMenu[] = [
   {
     titulo: 'Contabilidad',
     requiereEmisor: true,
+    contabilidad: true,
     items: [
       { href: '/contabilidad', texto: 'Ingresos y gastos' },
       { href: '/contabilidad?t=gastos', texto: 'Gastos' },
       { href: '/contabilidad?t=cobrar', texto: 'Por cobrar' },
       { href: '/contabilidad?t=pagar', texto: 'Por pagar' },
+      { href: '/contabilidad?t=plan', texto: 'Plan de cuentas' },
     ],
   },
   {
@@ -92,6 +100,7 @@ export const MENU: GrupoMenu[] = [
       { href: '/admin/legal', texto: 'Documentos legales' },
       { href: '/admin/avisos', texto: 'Avisos' },
       { href: '/admin/correos', texto: 'Cuentas de correo' },
+      { href: '/admin/contabilidad', texto: 'Contabilidad por empresa' },
       { href: '/admin/limpieza', texto: 'Limpieza de datos sin uso' },
     ],
   },

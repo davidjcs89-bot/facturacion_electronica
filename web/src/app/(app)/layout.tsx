@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const sus = !esAdmin && emisor ? await estadoSuscripcion(s.emisorId) : null;
   return (
     <div className="shell" data-emisor={s.emisorId ?? ''}>
-      <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} empresa={emisor ? (emisor.nombre_comercial?.trim() || emisor.razon_social) : null} />
+      <Sidebar esAdmin={esAdmin} tieneEmisor={!!emisor} empresa={emisor ? (emisor.nombre_comercial?.trim() || emisor.razon_social) : null} contabilidad={emisor?.cont_estado === 2} />
       <div className="main">
         <header className="topbar">
           <div className="emisor">

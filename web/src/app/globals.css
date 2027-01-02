@@ -852,3 +852,33 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
   .cb-dos { grid-template-columns: 1fr; }
   .cb-pie .btn { flex: 1; min-height: 44px; }
 }
+
+/* ===== Contabilidad: plan de cuentas y activación ===== */
+.cb-plan-filtros { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 10px; }
+.cb-arbol { font-size: 13px; }
+.cb-nodo { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 8px; border-bottom: 1px solid #f1f3f7; }
+.cb-nodo:last-child { border-bottom: 0; }
+.cb-nodo code { font-size: 12px; color: var(--muted); min-width: 92px; flex: none; }
+.cb-nodo.t .cb-nm { font-weight: 600; }
+.cb-nm { flex: 1; min-width: 0; }
+.cb-tg { width: 22px; height: 28px; border: 0; background: none; color: var(--muted); cursor: pointer; flex: none; padding: 0; }
+.cb-resta { font-size: 11px; color: var(--danger); font-weight: 400; }
+.cb-propia { font-size: 10.5px; background: #f3ecff; color: #6a3fb5; border-radius: 8px; padding: 1px 6px; margin-left: 6px; font-weight: 400; }
+.cb-mapa select { max-width: 60%; min-height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 0 6px; font: inherit; font-size: 12.5px; background: #fff; }
+.cb-vacio { text-align: center; padding: 26px 16px; }
+.cb-ico { font-size: 40px; }
+.cb-pasos { text-align: left; max-width: 460px; margin: 12px auto 16px; padding-left: 20px; display: grid; gap: 6px; }
+.cb-solicitada { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: #e7f6ec; border-color: #bfe3cb; }
+.cb-e-act { background: #e7f6ec; color: var(--ok); } .cb-e-no { background: #eef0f4; color: var(--muted); } .cb-e-rec { background: #fdecea; color: var(--danger); }
+.cb-acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 860px) {
+  .cb-plan-filtros { grid-template-columns: 1fr; }
+  .cb-nodo { flex-wrap: wrap; }
+  .cb-nodo code { min-width: 0; }
+  .cb-nm { flex-basis: calc(100% - 30px); order: 3; padding-left: 28px; }
+  .cb-nodo .btn, .cb-nodo form { order: 4; }
+  .cb-mapa .cb-fila { flex-direction: column; align-items: stretch; }
+  .cb-mapa select { max-width: 100%; min-height: 44px; }
+  .cb-emi { flex-direction: column; align-items: flex-start; }
+  .cb-acc { justify-content: flex-start; }
+}

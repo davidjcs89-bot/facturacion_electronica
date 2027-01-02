@@ -121,3 +121,29 @@ export async function anual(e: number, anio: number) {
     from meses m order by m.m`;
   return filas;
 }
+
+/** Estado de contabilidad de la empresa: 0 sin, 1 solicitada, 2 activa, 3 rechazada */
+export const CONT = { SIN: 0, SOLICITADA: 1, ACTIVA: 2, RECHAZADA: 3 } as const;
+export async function estadoContabilidad(e: number) {
+  const [r] = await sql<{ estado: number; comentario: string | null; motivo: string | null; fecha: string | null }[]>`
+    select cont_estado estado, cont_comentario comentario, cont_motivo motivo, to_char(cont_fecha at time zone 'America/Guayaquil', 'DD/MM/YYYY HH24:MI') fecha
+    from emisor where id = ${e}`;
+  return r ?? { estado: 0, comentario: null, motivo: null, fecha: null };
+}
+
+export type Cuenta = { codigo: string; nombre: string; signo: string; propia: boolean };
+/** Plan de la Superintendencia + subcuentas propias de la empresa, ordenado por código */
+export async function planCuentas(e: number) {
+  return sql<Cuenta[]>`
+    select codigo, nombre, signo, id_emisor is not null propia from plan_cuenta
+    where id_emisor is null or id_emisor = ${e} order by codigo`;
+}
+
+/** Cuenta contable de cada categoría de gasto (la elegida por la empresa o la del sistema) */
+export async function cuentasDeCategorias(e: number) {
+  return sql<{ id: number; nombre: string; codigo: string | null; cuenta: string | null }[]>`
+    select c.id, c.nombre, coalesce(cc.codigo, c.codigo_cuenta) codigo,
+      (select nombre from plan_cuenta p where p.codigo = coalesce(cc.codigo, c.codigo_cuenta) and (p.id_emisor is null or p.id_emisor = ${e}) limit 1) cuenta
+    from categoria_gasto c left join categoria_cuenta cc on cc.id_categoria = c.id and cc.id_emisor = ${e}
+    where c.activa and (c.id_emisor is null or c.id_emisor = ${e}) order by c.orden, c.nombre`;
+}
