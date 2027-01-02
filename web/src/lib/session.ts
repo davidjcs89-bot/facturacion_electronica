@@ -76,5 +76,22 @@ export async function estadoSesion(): Promise<{ sesion: Sesion | null; motivo?: 
   const { decodeJwt } = await import('jose');
   const { sesionCerrada } = await import('./cierreSesiones');
   if (await sesionCerrada(decodeJwt(token).iat)) return { sesion: null, motivo: 'cerrada' };
+  // Si el administrador pone la empresa como Inactiva/Eliminada, las sesiones abiertas de sus usuarios se cierran (se revisa cada minuto)
+  if (s.emisorId && s.rol !== 1 && (await empresaInactiva(s.emisorId))) return { sesion: null, motivo: 'cerrada' };
   return { sesion: s };
+}
+
+const cacheEstadoEmisor = new Map<number, { estado: number; hasta: number }>();
+async function empresaInactiva(emisorId: number) {
+  const c = cacheEstadoEmisor.get(emisorId);
+  if (c && c.hasta > Date.now()) return c.estado === 2 || c.estado === 3;
+  try {
+    const { sql } = await import('./db');
+    const [e] = await sql<{ estado: number }[]>`select estado from emisor where id = ${emisorId}`;
+    const estado = e?.estado ?? 1;
+    cacheEstadoEmisor.set(emisorId, { estado, hasta: Date.now() + 60_000 });
+    return estado === 2 || estado === 3;
+  } catch {
+    return false; // si la consulta falla no se cierra la sesión
+  }
 }
