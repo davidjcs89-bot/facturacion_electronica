@@ -92,7 +92,7 @@ export type LineaCompra = {
 };
 export type CompraEditada = {
   claveAcceso: string; numero: string; fecha: string; ruc: string; razonSocial: string; dirMatriz: string;
-  bodega: number; actualizarExistentes: boolean; lineas: LineaCompra[];
+  bodega: number; actualizarExistentes: boolean; porPagar?: boolean; lineas: LineaCompra[];
 };
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -158,8 +158,8 @@ export async function guardarCompra(c: CompraEditada): Promise<{ ok?: boolean; i
       const desc = r2(calc.reduce((a, x) => a + x.l.descuento, 0));
       const totalIva = r2(calc.reduce((a, x) => a + x.valor, 0));
       const [cp] = await tx<{ id: number }[]>`
-        insert into compra (id_emisor, fecha, numero, clave, id_cliente, total_sin_impuestos, total_descuento, total, estado, id_bodega)
-        values (${e}, ${c.fecha}::timestamp, ${numero.slice(0, 20)}, ${clave}, ${idProv}, ${sub}, ${desc}, ${r2(sub + totalIva)}, 1, ${c.bodega})
+        insert into compra (id_emisor, fecha, numero, clave, id_cliente, total_sin_impuestos, total_descuento, total, estado, id_bodega, total_iva, por_pagar)
+        values (${e}, ${c.fecha}::timestamp, ${numero.slice(0, 20)}, ${clave}, ${idProv}, ${sub}, ${desc}, ${r2(sub + totalIva)}, 1, ${c.bodega}, ${totalIva}, ${!!c.porPagar})
         returning id`;
       const grupos = new Map<string, { base: number; valor: number }>();
       for (const x of calc) { const g = grupos.get(x.iva.codigo) ?? { base: 0, valor: 0 }; g.base += x.base; g.valor += x.valor; grupos.set(x.iva.codigo, g); }

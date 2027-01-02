@@ -24,6 +24,7 @@ export function CompraManual({ bodegas, hoy }: { bodegas: Bodega[]; hoy: string 
           <div className="campo"><label>N.º factura proveedor *</label><input name="numero" placeholder="001-001-000000123" maxLength={20} /></div>
           <div className="campo"><label>Fecha *</label><input type="date" name="fecha" defaultValue={hoy} /></div>
           <div className="campo"><label>Bodega *</label><select name="id_bodega">{bodegas.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</select></div>
+          <div className="campo check"><input type="checkbox" id="por_pagar" name="por_pagar" /><label htmlFor="por_pagar">Queda por pagar al proveedor</label></div>
           <div className="campo"><label>Clave de acceso / autorización</label><input name="clave" maxLength={100} /></div>
           <SelectorCliente inicial={null} tipo={4} etiqueta="Proveedor" />
         </div>

@@ -61,6 +61,16 @@ export const MENU: GrupoMenu[] = [
     ],
   },
   {
+    titulo: 'Contabilidad',
+    requiereEmisor: true,
+    items: [
+      { href: '/contabilidad', texto: 'Ingresos y gastos' },
+      { href: '/contabilidad?t=gastos', texto: 'Gastos' },
+      { href: '/contabilidad?t=cobrar', texto: 'Por cobrar' },
+      { href: '/contabilidad?t=pagar', texto: 'Por pagar' },
+    ],
+  },
+  {
     titulo: 'Configuración',
     requiereEmisor: true,
     items: [
